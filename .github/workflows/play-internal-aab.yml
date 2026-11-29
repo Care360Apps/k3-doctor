@@ -14,6 +14,7 @@ permissions:
   contents: read
 jobs:
   build-aab:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 65
     environment: play-internal-build
@@ -23,15 +24,22 @@ jobs:
         env:
           VERSION_NAME: ${{ inputs.version_name }}
           VERSION_CODE: ${{ inputs.version_code }}
+          K3_PLAY_LATEST_VERSION_CODE: ${{ vars.K3_PLAY_LATEST_VERSION_CODE }}
+          K3_PLAY_UPLOAD_SHA256: ${{ vars.K3_PLAY_UPLOAD_SHA256 }}
         run: |
           python3 tools/k3_preflight.py
           python3 tools/k3_notification_preflight.py
           python3 - <<'PY'
           import os,re
+          from tools.k3_android_release_preflight import validate_version
           assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',os.environ['VERSION_NAME']), 'Invalid version name'
           assert re.fullmatch(r'[1-9][0-9]*',os.environ['VERSION_CODE']), 'Invalid version code'
           assert int(os.environ['VERSION_CODE']) <= 2100000000, 'Version code exceeds Android limit'
+          validate_version(os.environ['K3_PLAY_LATEST_VERSION_CODE'], os.environ['VERSION_CODE'])
+          assert re.fullmatch(r'(?i)([0-9a-f]{64}|[0-9a-f]{2}(:[0-9a-f]{2}){31})',
+                              os.environ['K3_PLAY_UPLOAD_SHA256'].strip()), 'Missing or invalid Play upload SHA-256 pin'
           PY
+          python3 tools/test_k3_android_native_page_alignment.py
       - uses: gradle/actions/wrapper-validation@v6
       - uses: actions/setup-java@v4
         with:
@@ -84,15 +92,44 @@ jobs:
           flutter pub get --enforce-lockfile
           dart run build_runner build --delete-conflicting-outputs
           python3 tools/k3_rewrite_generated_url.py
+          flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
+          mapfile -t tests < <(find test -maxdepth 1 -type f -name '*.dart' ! -name 'base_url_test.dart' | sort)
+          test "${#tests[@]}" -gt 0
+          flutter test --no-pub --concurrency=2 "${tests[@]}"
           flutter build appbundle --release --build-name="$VERSION_NAME" --build-number="$VERSION_CODE" --dart-define=K3_BUILD_ENV=production --dart-define-from-file=android/app/release-defines.json
           git diff --exit-code -- pubspec.lock
           test -s build/app/outputs/bundle/release/app-release.aab
-          sha256sum build/app/outputs/bundle/release/app-release.aab
+      - name: Install pinned Android artifact verification tools
+        env:
+          BUNDLETOOL_SHA256: ${{ vars.K3_BUNDLETOOL_1_18_2_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$BUNDLETOOL_SHA256" =~ ^[a-f0-9]{64}$ ]] || { echo "Missing bundletool 1.18.2 asset digest"; exit 1; }
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar \
+            --output "$RUNNER_TEMP/bundletool.jar"
+          printf '%s  %s\n' "$BUNDLETOOL_SHA256" "$RUNNER_TEMP/bundletool.jar" | sha256sum --check --status
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+      - name: Verify signed bundle, merged manifests, and generated APKs
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          K3_PLAY_UPLOAD_SHA256: ${{ vars.K3_PLAY_UPLOAD_SHA256 }}
+          KEY_ALIAS: ${{ secrets.K3_PLAY_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.K3_PLAY_UPLOAD_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.K3_PLAY_UPLOAD_STORE_PASSWORD }}
+        run: |
+          umask 077
+          python3 tools/k3_verify_play_bundle.py build/app/outputs/bundle/release/app-release.aab \
+            "$RUNNER_TEMP/bundletool.jar" "$ANDROID_HOME/build-tools/36.0.0/zipalign" \
+            "$RUNNER_TEMP/play-verification.json"
       - name: Store AAB for manual Play Console upload (no automatic publishing)
         uses: actions/upload-artifact@v4
         with:
           name: care360-plus-play-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            ${{ runner.temp }}/play-verification.json
           retention-days: 3
           if-no-files-found: error
       - name: Remove temporary signing and service configuration
