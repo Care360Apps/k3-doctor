@@ -29,9 +29,17 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
         'Messages', Icons.chat_bubble_outline_rounded),
   ];
 
+  String _description(Care360ProfessionalDestination destination) {
+    switch (destination) {
+      case Care360ProfessionalDestination.appointments: return 'Review consultations';
+      case Care360ProfessionalDestination.schedule: return 'Manage availability';
+      case Care360ProfessionalDestination.notes: return 'Open your clinical workspace';
+      case Care360ProfessionalDestination.messages: return 'Open conversations';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
@@ -40,14 +48,14 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
           Container(
             key: const Key('care360-plus-dashboard-hero'),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(24),
               gradient: const LinearGradient(
                 colors: [_navy, Color(0xFF12666A)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
             ),
-            padding: const EdgeInsets.all(15),
+            padding: const EdgeInsets.all(20),
             child: Row(
               children: [
                 const Expanded(
@@ -69,18 +77,19 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
-                          fontSize: 20,
+                          fontSize: 24,
                         ),
                       ),
                       SizedBox(height: 6),
                       Text(
                         'Your clinical tools, in one place.',
-                        style: TextStyle(color: Color(0xFFE3F1EF), fontSize: 12),
+                        style: TextStyle(color: Color(0xFFE3F1EF), fontSize: 14),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                if (MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(16) <= 24) ...[
+                const SizedBox(width: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: Image.asset(
@@ -98,10 +107,11 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
                     ),
                   ),
                 ),
+                ],
               ],
             ),
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 22),
           const Text(
             'Quick actions',
             style: TextStyle(
@@ -109,55 +119,68 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 11),
-          LayoutBuilder(builder: (context, size) {
-            final columns = size.maxWidth >= 600 ? 4 : 2;
-            final height = 70.0 + textScale * 40.0;
-            return GridView.builder(
+          LayoutBuilder(builder: (context, constraints) {
+            final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+            final width = constraints.maxWidth;
+            final columns = scale > 1.5 || width < 300 ? 1 : width >= 720 ? 4 : 2;
+            const gap = 12.0;
+            final cardWidth = (width - gap * (columns - 1)) / columns;
+            return Wrap(
               key: const Key('care360-plus-quick-actions'),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _entries.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: 11,
-                mainAxisSpacing: 11,
-                mainAxisExtent: height,
-              ),
-              itemBuilder: (context, index) {
-                final entry = _entries[index];
-                return Material(
+              spacing: gap, runSpacing: gap,
+              children: _entries.map((entry) => SizedBox(
+                width: cardWidth,
+                child: Material(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    key: Key('care360-plus-action-${entry.destination.name}'),
+                    key: Key('care360-plus-action-'+entry.destination.name),
                     onTap: () => onOpen(entry.destination),
-                    child: Container(
+                    child: Ink(
                       decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFFE2EBEA)),
-                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFDCE8E6)),
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: const LinearGradient(
+                          colors: [Colors.white, Color(0xFFF3F9F8)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                       ),
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(entry.icon, color: _teal, size: 28),
-                          const Spacer(),
-                          Text(
-                            entry.label,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: _navy, fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(children: [
+                              Container(
+                                width: 44, height: 44,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDDF2EC),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Icon(entry.icon, color: _teal, size: 24),
+                              ),
+                              const Spacer(),
+                              const Icon(Icons.arrow_forward_rounded, size: 18, color: _teal),
+                            ]),
+                            const SizedBox(height: 14),
+                            Text(entry.label, style: const TextStyle(
+                              color: _navy, fontWeight: FontWeight.w800,
+                              fontSize: 16, height: 1.25,
+                            )),
+                            const SizedBox(height: 5),
+                            Text(_description(entry.destination), style: const TextStyle(
+                              color: Color(0xFF405E66), fontSize: 13, height: 1.35,
+                            )),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+              )).toList(),
             );
           }),
         ],
