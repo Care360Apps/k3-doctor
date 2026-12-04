@@ -118,11 +118,11 @@ class _SettingScreenState extends State<SettingScreen> {
                             },
                           ),
                         ),
-                        Text(
+                        Expanded(child: Text(
                           getTranslated(context, AppString.drawer_setting).toString(),
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: hintColor),
                           textAlign: TextAlign.center,
-                        ),
+                        )),
                         SizedBox(width: 44),
                       ],
                     ),
@@ -140,6 +140,25 @@ class _SettingScreenState extends State<SettingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: const LinearGradient(colors: [Color(0xFF123E4D), Color(0xFF12666A)]),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.manage_accounts_outlined, color: Color(0xFFBDEAE0), size: 32),
+                    SizedBox(height: 10),
+                    Text('Account & preferences', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
+                    SizedBox(height: 6),
+                    Text('Manage your professional account and consultation preferences.', style: TextStyle(color: Colors.white, height: 1.4)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
                   Card(
                     elevation: 1,
                     shadowColor: colorWithOpacity(black, 0.08),
