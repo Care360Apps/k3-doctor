@@ -35,6 +35,9 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
   final _amountController = TextEditingController();
   double _availableBalance = 0.0;
   bool _isLoadingBalance = false;
+  bool _balanceVerified = false;
+  bool _submittingWithdrawal = false;
+  bool _historyVerified = false;
 
   static const double _minWithdrawalAmount = 50.0;
 
@@ -166,44 +169,30 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
   }
 
   Future<void> _loadWithdrawals() async {
-    _loadBalance();
-    setState(() {
-      _withdrawalsFuture = _fetchWithdrawals();
-    });
+    if (!mounted) return;
+    final request = _fetchWithdrawals();
+    setState(() { _withdrawalsFuture = request; _historyVerified = false; });
+    await Future.wait<void>([_loadBalance(), request.then<void>((result) {
+      if (mounted && identical(_withdrawalsFuture, request)) {
+        setState(() => _historyVerified = result?.success == true && result?.data != null);
+      }
+    })]);
   }
 
-   Future<void> _loadBalance() async {
-    setState(() {
-      _isLoadingBalance = true;
-    });
+  Future<void> _loadBalance() async {
+    if (!mounted || _isLoadingBalance) return;
+    setState(() { _isLoadingBalance = true; _balanceVerified = false; });
     try {
-      final res = await RestClient(RetroApi().dioData()).purchaseDetailsRequest();
-      double total = 0.0;
-      if (res.availableBalance != null) {
-        total = res.availableBalance!;
-      } else if (res.data != null) {
-        for (final item in res.data!) {
-          final bal = item.dBalance;
-          if (bal != null && bal > 0) {
-            total += bal;
-          }
-        }
+      final res = await RestClient(RetroApi().dioData()).purchaseDetailsRequest()
+          .timeout(const Duration(seconds: 30));
+      final total = res.availableBalance;
+      if (mounted && res.success == true && total != null && total.isFinite && total >= 0) {
+        setState(() { _availableBalance = total; _balanceVerified = true; });
       }
-      if (mounted) {
-        setState(() {
-          _availableBalance = total;
-        });
-      }
-    } catch (e, st) {
-      if (mounted) {
-        ServerError.withError(error: e);
-      }
+    } catch (_) {
+      // Never substitute a guessed or stale balance for a confirmed value.
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoadingBalance = false;
-        });
-      }
+      if (mounted) setState(() => _isLoadingBalance = false);
     }
   }
 
@@ -459,8 +448,8 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
 
   Future<WithdrawalRequestsResponse?> _fetchWithdrawals() async {
     try {
-      final res = await RestClient(RetroApi().dioData()).withdrawalRequestsRequest();
-      return res;
+      final res = await RestClient(RetroApi().dioData()).withdrawalRequestsRequest().timeout(const Duration(seconds: 30));
+      return res.success == true && res.data != null ? res : null;
     } catch (e, st) {
       if (mounted) {
         ServerError.withError(error: e);
@@ -470,13 +459,14 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
   }
 
   Future<void> _submitWithdrawal() async {
+    if (!mounted || _submittingWithdrawal || !_balanceVerified || !_historyVerified || !_hasPayoutAccount) return;
     final amountText = _amountController.text.trim();
     if (amountText.isEmpty) {
       CommonFunction.toastMessage(_t(AppString.withdrawal_enter_amount, 'Please enter amount'));
       return;
     }
     final amount = double.tryParse(amountText);
-    if (amount == null || amount < 1) {
+    if (amount == null || !amount.isFinite || amount < 1) {
       CommonFunction.toastMessage(_t(AppString.withdrawal_enter_valid_amount, 'Please enter a valid amount (min 1)'));
       return;
     }
@@ -497,25 +487,31 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
       return;
     }
     if (!mounted) return;
-    CommonFunction.onLoading(context);
+    setState(() { _submittingWithdrawal = true; _balanceVerified = false; _historyVerified = false; });
     try {
       final res = await RestClient(RetroApi().dioData()).withdrawalRequestCreateRequest({'amount': amount});
-      CommonFunction.hideDialog(context);
-      if (res.success == true && mounted) {
-        CommonFunction.toastMessage(res.msg ?? 'Request submitted.');
+      if (!mounted) return;
+      if (res.success == true) {
+        CommonFunction.toastMessage('Withdrawal request submitted. This does not mean it has been paid.');
         _amountController.clear();
-        Navigator.of(context).pop();
-        _loadWithdrawals();
       } else {
-        CommonFunction.toastMessage(res.msg ?? 'Failed.');
+        CommonFunction.toastMessage('Withdrawal request was not confirmed. Check your request history.');
       }
-    } catch (e, st) {
-      CommonFunction.hideDialog(context);
-      if (mounted) ServerError.withError(error: e);
+    } catch (_) {
+      if (mounted) CommonFunction.toastMessage('Submission status is uncertain. Check request history before retrying.');
+    } finally {
+      if (mounted) {
+        setState(() => _submittingWithdrawal = false);
+        await _loadWithdrawals();
+      }
     }
   }
 
   void _openRequestDialog() {
+    if (_submittingWithdrawal || !_balanceVerified || !_historyVerified) {
+      CommonFunction.toastMessage('Refresh and verify your balance and request history first.');
+      return;
+    }
     _amountController.clear();
     showDialog(
       context: context,
@@ -749,7 +745,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 Icons.add_rounded,
                 color: _hasPayoutAccount ? loginButton : passwordVisibility,
               ),
-              onPressed: _hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt,
+              onPressed: _submittingWithdrawal ? null : (_hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt),
               tooltip: _hasPayoutAccount
                   ? _t(AppString.withdrawal_request, 'Request Withdrawal')
                   : 'Add payout account first',
@@ -765,6 +761,12 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting && snapshot.data == null && _isLoadingBalance) {
                   return Center(child: CircularProgressIndicator(color: loginButton));
+                }
+                if (snapshot.connectionState == ConnectionState.done && (snapshot.hasError || snapshot.data?.success != true || snapshot.data?.data == null)) {
+                  return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+                    _buildBalanceCard(), const Text('Withdrawal history unavailable.'),
+                    TextButton(onPressed: _loadWithdrawals, child: const Text('Retry')),
+                  ]);
                 }
                 final data = snapshot.data?.data ?? [];
                 if (data.isEmpty) {
@@ -782,7 +784,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                       ),
                       SizedBox(height: 24),
                       ElevatedButton.icon(
-                        onPressed: _hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt,
+                        onPressed: _submittingWithdrawal ? null : (_hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt),
                         icon: Icon(_hasPayoutAccount ? Icons.add_rounded : Icons.lock_outline_rounded, size: 22),
                         label: Text(_hasPayoutAccount
                             ? _t(AppString.withdrawal_request, 'Request Withdrawal')
@@ -805,10 +807,9 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                       return _buildBalanceCard();
                     }
                     final item = data[index - 1];
-                    final status = item.status ?? 'pending';
-                    final dateStr = item.createdAt != null
-                        ? DateFormat.yMMMd().add_Hm().format(DateTime.tryParse(item.createdAt!) ?? DateTime.now())
-                        : '—';
+                    final status = item.status ?? 'unknown';
+                    final created = DateTime.tryParse(item.createdAt ?? '');
+                    final dateStr = created == null ? '—' : DateFormat.yMMMd().add_Hm().format(created);
                     return Container(
                       margin: EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
@@ -829,7 +830,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                '${item.amount?.toStringAsFixed(2) ?? '0'}',
+                                '${item.amount?.toStringAsFixed(2) ?? 'Unavailable'}',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
@@ -877,7 +878,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: _hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt,
+          onPressed: _submittingWithdrawal ? null : (_hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt),
           backgroundColor: _hasPayoutAccount ? loginButton : passwordVisibility,
           icon: Icon(
             _hasPayoutAccount ? Icons.add_rounded : Icons.lock_outline_rounded,
@@ -977,8 +978,8 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  loginButton,
-                  Color(0xFF005BE0),
+                  const Color(0xFF123E4D),
+                  const Color(0xFF12666A),
                 ],
               ),
               borderRadius: BorderRadius.circular(24),
@@ -996,7 +997,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
+                    Expanded(child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -1008,7 +1009,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                         ),
                         SizedBox(height: 6),
                         Text(
-                          '$currencySymbol${_availableBalance.toStringAsFixed(2)}',
+                          _submittingWithdrawal ? 'Submitting…' : _isLoadingBalance ? 'Checking…' : !_balanceVerified ? 'Unavailable' : '$currencySymbol${_availableBalance.toStringAsFixed(2)}',
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
@@ -1025,7 +1026,8 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           ),
                         ),
                       ],
-                    ),
+                    )),
+                    const SizedBox(width: 10),
                     Container(
                       height: 50,
                       width: 50,
