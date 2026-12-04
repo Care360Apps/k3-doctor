@@ -185,13 +185,11 @@ class _ProfileScreen extends State<ProfileScreen> {
                 margin: EdgeInsets.only(top: height * 0.02),
                 color: Colors.transparent,
                 child: Container(
-                  margin: EdgeInsets.only(left: width! * 0.92),
-                  child: GestureDetector(
-                    child: Icon(
-                      Icons.arrow_back_ios,
-                      size: 28,
-                    ),
-                    onTap: () {
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: IconButton(
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    icon: const Icon(Icons.arrow_back_ios, size: 20),
+                    onPressed: () {
                       if (_currentStep == 0) Navigator.pop(context);
                       if (_currentStep == 1) cancel();
                       if (_currentStep == 2) cancel();
@@ -267,13 +265,15 @@ class _ProfileScreen extends State<ProfileScreen> {
                         ],
                       ),
                     ),
-                    Container(
-                      margin: EdgeInsets.only(left: width! * 0.05, right: width! * 0.05),
+                    Expanded(child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         "$name",
-                        style: TextStyle(fontSize: width! * 0.047, color: hintColor),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 18, color: hintColor, fontWeight: FontWeight.w700),
                       ),
-                    )
+                    ))
                   ],
                 ),
               ),
@@ -307,7 +307,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                             ),
                             content: GestureDetector(
                               onTap: () {
-                                FocusScope.of(context).requestFocus(new FocusNode());
+                                FocusScope.of(context).unfocus();
                               },
                               child: Form(
                                 key: _step1,
@@ -329,9 +329,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 controller: _pName,
                                                 enableInteractiveSelection: false,
                                                 keyboardType: TextInputType.name,
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter.allow(RegExp("[a-zA-Z ]")),
-                                                ],
+                                                autofillHints: const [AutofillHints.name],
                                                 style: TextStyle(fontSize: 14, color: passwordVisibility),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(context, AppString.profile_enter_name_hint).toString(),
@@ -480,9 +478,7 @@ class _ProfileScreen extends State<ProfileScreen> {
                                                 controller: _pDesc,
                                                 enableInteractiveSelection: false,
                                                 keyboardType: TextInputType.name,
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter.allow(RegExp("[a-zA-Z &.,]")),
-                                                ],
+                                                textCapitalization: TextCapitalization.sentences,
                                                 style: TextStyle(fontSize: 14, color: passwordVisibility),
                                                 decoration: InputDecoration(
                                                   hintText: getTranslated(context, AppString.profile_description_hint).toString(),
