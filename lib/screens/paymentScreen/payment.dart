@@ -32,7 +32,9 @@ class _PaymentScreen extends State<PaymentScreen> {
   Future? payments;
 
   //Set Total Value
-  static double sum = 0;
+  double? sum;
+  bool _paymentsFailed = false;
+  int _paymentGeneration = 0;
 
   //get shared preferences
   String? dName;
@@ -92,7 +94,8 @@ class _PaymentScreen extends State<PaymentScreen> {
     super.initState();
 
     Future.delayed(Duration.zero, () {
-      payments = paymentsFunction();
+      if (!mounted) return;
+      setState(() => payments = paymentsFunction());
       dName = SharedPreferenceHelper.getString(Preferences.name);
       dFullImage = SharedPreferenceHelper.getString(Preferences.image);
       phone = SharedPreferenceHelper.getString(Preferences.phone_no);
@@ -228,7 +231,7 @@ class _PaymentScreen extends State<PaymentScreen> {
         return Future<bool>.value(false);
       },
       child: RefreshIndicator(
-        onRefresh: paymentsFunction,
+        onRefresh: _reloadPayments,
         child: Scaffold(
           key: _scaffoldKey,
           drawer: Drawer(
@@ -438,10 +441,16 @@ class _PaymentScreen extends State<PaymentScreen> {
               future: payments,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
+                  if (_paymentsFailed) return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(24),
+                    children: [const Text('Payment records could not be verified.', textAlign: TextAlign.center),
+                      TextButton(onPressed: _reloadPayments, child: const Text('Retry'))],
+                  );
                   return GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      FocusScope.of(context).requestFocus(new FocusNode());
+                      FocusScope.of(context).unfocus();
                     },
                     child: SingleChildScrollView(
                       physics: AlwaysScrollableScrollPhysics(),
@@ -514,7 +523,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                                                 children: [
                                                   Expanded(
                                                     child: Text(
-                                                      _searchResult[i].user!.name!,
+                                                      _searchResult[i].user?.name ?? 'Name unavailable',
                                                       style: TextStyle(fontSize: 15, color: hintColor, fontWeight: FontWeight.w600),
                                                       overflow: TextOverflow.ellipsis,
                                                     ),
@@ -572,7 +581,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                                             children: [
                                               Expanded(
                                                 child: Text(
-                                                  paymentsRequest[index].user!.name!,
+                                                  paymentsRequest[index].user?.name ?? 'Name unavailable',
                                                   style: TextStyle(fontSize: 15, color: hintColor, fontWeight: FontWeight.w600),
                                                   overflow: TextOverflow.ellipsis,
                                                 ),
@@ -659,7 +668,7 @@ class _PaymentScreen extends State<PaymentScreen> {
                                         style: TextStyle(fontSize: 15, color: colorWhite, fontWeight: FontWeight.w600),
                                       ),
                                       Text(
-                                        SharedPreferenceHelper.getString(Preferences.currency_symbol) + "$sum",
+                                        sum == null ? 'Unavailable' : '${SharedPreferenceHelper.getString(Preferences.currency_symbol)}${sum!.toStringAsFixed(2)}',
                                         style: TextStyle(fontSize: 16, color: colorWhite, fontWeight: FontWeight.w700),
                                       ),
                                     ],
@@ -695,51 +704,55 @@ class _PaymentScreen extends State<PaymentScreen> {
     Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (BuildContext context) => SignIn()), ModalRoute.withName('SignIn'));
   }
 
+  @override
+  void dispose() {
+    _paymentGeneration++;
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reloadPayments() async {
+    if (!mounted) return;
+    final request = paymentsFunction();
+    setState(() => payments = request);
+    await request;
+  }
+
   Future<BaseModel<Payment>> paymentsFunction() async {
-    Payment response;
+    final generation = ++_paymentGeneration;
     try {
-      paymentsRequest.clear();
-      _userPayment.clear();
-      response = await RestClient(RetroApi().dioData()).paymentRequest();
-      setState(() {
-        paymentsRequest.addAll(response.paymentData!);
-        _userPayment.addAll(response.paymentData!);
-
-        sum = 0;
-        for (int i = 0; i < paymentsRequest.length; i++) {
-          sum += double.parse(paymentsRequest[i].amount!);
+      final response = await RestClient(RetroApi().dioData()).paymentRequest()
+          .timeout(const Duration(seconds: 30));
+      if (!mounted || generation != _paymentGeneration) return BaseModel<Payment>()..data = response;
+      if (response.success != true || response.paymentData == null) {
+        setState(() { _paymentsFailed = true; sum = null; });
+        return BaseModel<Payment>()..data = response;
+      }
+      final rows = response.paymentData!;
+      double? total = 0;
+      for (final row in rows) {
+        final amount = double.tryParse(row.amount ?? '');
+        if (amount == null || !amount.isFinite) {
+          total = null;
+          break;
         }
-        setState(() {});
+        total = total! + amount;
+      }
+      setState(() {
+        _paymentsFailed = false;
+        paymentsRequest = List.of(rows);
+        _userPayment = List.of(rows);
+        _searchResult = rows.where((row) => (row.user?.name ?? '').toLowerCase().contains(_search.text.toLowerCase())).toList();
+        sum = total != null && total.isFinite ? total : null;
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+      return BaseModel<Payment>()..data = response;
+    } catch (error) {
+      if (mounted && generation == _paymentGeneration) setState(() { _paymentsFailed = true; sum = null; });
+      return BaseModel<Payment>()..setException(ServerError.withError(error: error));
     }
-    return BaseModel()..data = response;
   }
 
-  Future<BaseModel<Payment>> allMedicinesReq() async {
-    Payment response;
-    try {
-      paymentsRequest.clear();
-      _userPayment.clear();
-      response = await RestClient(RetroApi().dioData()).paymentRequest();
-      setState(() {
-        paymentsRequest.addAll(response.paymentData!);
-        _userPayment.addAll(response.paymentData!);
-
-        sum = 0;
-        for (int i = 0; i < paymentsRequest.length; i++) {
-          sum += double.parse(paymentsRequest[i].amount!);
-        }
-        setState(() {});
-      });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
-    }
-    return BaseModel()..data = response;
-  }
+  Future<BaseModel<Payment>> allMedicinesReq() => paymentsFunction();
 
   showAlertDialog(BuildContext context) {
     // set up the button
@@ -788,7 +801,7 @@ class _PaymentScreen extends State<PaymentScreen> {
     }
 
     _userPayment.forEach((payment) {
-      if (payment.user!.name!.toLowerCase().contains(text.toLowerCase())) _searchResult.add(payment);
+      if ((payment.user?.name ?? '').toLowerCase().contains(text.toLowerCase())) _searchResult.add(payment);
     });
     setState(() {});
   }
