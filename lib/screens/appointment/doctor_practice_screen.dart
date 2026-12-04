@@ -16,21 +16,29 @@ class DoctorPracticeScreen extends StatelessWidget {
       SharedPreferenceHelper.getString(Preferences.user_role),
     );
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F8F7),
       appBar: AppBar(title: const Text('My medical practice')),
       body: !doctor
           ? const Center(child: Text('This workspace is available to doctors.'))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Text(
-                  'Set up your practice',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    gradient: const LinearGradient(colors: [Color(0xFF123E4D), Color(0xFF12666A)]),
+                  ),
+                  child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(Icons.medical_services_outlined, color: Color(0xFFBDEAE0), size: 32),
+                    SizedBox(height: 12),
+                    Text('Set up your practice', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+                    SizedBox(height: 8),
+                    Text('Keep your qualifications, services, consultation fees and practice details current. Set appointment times before accepting bookings.', style: TextStyle(color: Colors.white, height: 1.4)),
+                  ]),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Keep your qualifications, services, consultation fees and practice details current. Set appointment times before accepting bookings.',
-                ),
-                ListTile(
+                const SizedBox(height: 16),
+                _practiceTile(
                   leading: const Icon(Icons.badge_outlined),
                   title: const Text('Professional profile and practice'),
                   subtitle: const Text(
@@ -38,13 +46,13 @@ class DoctorPracticeScreen extends StatelessWidget {
                   ),
                   onTap: () => Navigator.pushNamed(context, 'profile'),
                 ),
-                ListTile(
+                _practiceTile(
                   leading: const Icon(Icons.schedule),
                   title: const Text('Consultation schedule'),
                   subtitle: const Text('Set the times patients can book'),
                   onTap: () => Navigator.pushNamed(context, 'Schedule Timings'),
                 ),
-                ListTile(
+                _practiceTile(
                   leading: const Icon(Icons.location_on_outlined),
                   title: const Text('Availability and service area'),
                   subtitle: const Text(
@@ -57,7 +65,7 @@ class DoctorPracticeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                ListTile(
+                _practiceTile(
                   leading: const Icon(Icons.priority_high),
                   title: const Text('Critical result acknowledgements'),
                   subtitle: const Text(
@@ -70,7 +78,7 @@ class DoctorPracticeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                ListTile(
+                _practiceTile(
                   leading: const Icon(Icons.folder_shared_outlined),
                   title: const Text('Clinical encounter register'),
                   subtitle: const Text(
@@ -92,7 +100,7 @@ class DoctorPracticeScreen extends StatelessWidget {
                 const Text(
                   'Open the correct appointment, confirm the patient, review their history, record your findings, then prepare the prescription and follow-up plan. Clinical notes belong to an appointment.',
                 ),
-                ListTile(
+                _practiceTile(
                   leading: const Icon(Icons.assignment_outlined),
                   title: const Text('Appointments and clinical records'),
                   subtitle: const Text(
@@ -101,7 +109,7 @@ class DoctorPracticeScreen extends StatelessWidget {
                   onTap: () =>
                       Navigator.pushNamed(context, 'AppointmentHistoryScreen'),
                 ),
-                ListTile(
+                _practiceTile(
                   leading: const Icon(Icons.chat_bubble_outline),
                   title: const Text('Patient messages'),
                   subtitle: const Text('Open existing care conversations'),
@@ -111,4 +119,33 @@ class DoctorPracticeScreen extends StatelessWidget {
             ),
     );
   }
+
+  Widget _practiceTile({
+    required Widget leading,
+    required Widget title,
+    required Widget subtitle,
+    required VoidCallback onTap,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Card(
+      elevation: 0,
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFDCE8E6)),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        iconColor: const Color(0xFF087D76),
+        textColor: const Color(0xFF123E4D),
+        leading: leading,
+        title: title,
+        subtitle: subtitle,
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
+      ),
+    ),
+  );
+
 }
