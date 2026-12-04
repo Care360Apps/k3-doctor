@@ -282,14 +282,14 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
                               color: loginButton,
                             ),
                             SizedBox(width: 4),
-                            Text(
+                            Flexible(child: Text(
                               visitLabel,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: loginButton,
                                 fontWeight: FontWeight.w500,
                               ),
-                            ),
+                            )),
                           ],
                         ),
                       ],
@@ -297,7 +297,9 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
                   ),
                 ),
                 SizedBox(width: 8),
-                Container(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 96),
+                  child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: _colorWithOpacity(sColor, 0.1),
@@ -311,8 +313,9 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
                     ),
+                    textAlign: TextAlign.center,
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -397,14 +400,14 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
           children: [
             Icon(icon, size: 13, color: loginButton),
             SizedBox(width: 4),
-            Text(
+            Flexible(child: Text(
               label,
               style: TextStyle(
                 fontSize: 11,
                 color: passwordVisibility,
                 fontWeight: FontWeight.w500,
               ),
-            ),
+            )),
           ],
         ),
         SizedBox(height: 4),
@@ -1064,7 +1067,11 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
     AppointmentHistory response;
     try {
       response = await RestClient(RetroApi().dioData())
-          .appointmentHistoryScreenRequest();
+          .appointmentHistoryScreenRequest().timeout(const Duration(seconds: 30));
+      if (response.success != true || response.data?.upcomingAppointment == null || response.data?.pastAppointment == null) {
+        if (mounted) setState(() { _historyLoadFailed = true; });
+        return BaseModel()..data = response;
+      }
       if (mounted) {
       setState(() {
         _historyLoadFailed = false;
