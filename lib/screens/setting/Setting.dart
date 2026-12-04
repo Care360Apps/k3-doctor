@@ -25,6 +25,8 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
   bool isCallEnable = false;
+  bool _callSettingKnown = false;
+  bool _callSettingBusy = false;
   bool _deleteAccountLoading = false;
 
   @override
@@ -144,12 +146,8 @@ class _SettingScreenState extends State<SettingScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     child: SwitchListTile(
                       value: isCallEnable,
-                      onChanged: (value) {
-                        setState(() {
-                          isCallEnable = value;
-                          updateVCall(value == true ? 1 : 0);
-                        });
-                      },
+                      onChanged: !_callSettingKnown || _callSettingBusy ? null : (value) => updateVCall(value ? 1 : 0),
+                      subtitle: Text(_callSettingBusy ? 'Checking or saving permission…' : _callSettingKnown ? 'Uses your confirmed account setting.' : 'Permission could not be verified. Refresh to try again.'),
                       contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       title: Text(
                         getTranslated(context, AppString.allowPatientsToVideoCallDirectly).toString(),
@@ -161,6 +159,8 @@ class _SettingScreenState extends State<SettingScreen> {
                       inactiveTrackColor: colorWithOpacity(passwordVisibility, 0.35),
                     ),
                   ),
+                  if (!_callSettingKnown && !_callSettingBusy)
+                    TextButton.icon(onPressed: doctorProfile, icon: const Icon(Icons.refresh), label: const Text('Refresh call permission')),
                   SizedBox(height: 12),
                   buildSettingTile(
                     title: 'Nearby Care availability',
@@ -360,42 +360,50 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Future<BaseModel<DoctorProfile>> doctorProfile() async {
-    DoctorProfile response;
-
+    if (!mounted || _callSettingBusy) return BaseModel<DoctorProfile>();
+    setState(() { _callSettingBusy = true; _callSettingKnown = false; });
     try {
-      response = await RestClient(RetroApi().dioData()).doctorProfile();
-
-      if (response.data?.patientVCall != null) {
-        isCallEnable = response.data?.patientVCall == 0 ? false : true;
-      } else {
-        isCallEnable = false;
+      final response = await RestClient(RetroApi().dioData()).doctorProfile()
+          .timeout(const Duration(seconds: 20));
+      final value = response.data?.patientVCall;
+      if (mounted && response.success == true && (value == 0 || value == 1)) {
+        setState(() { isCallEnable = value == 1; _callSettingKnown = true; });
       }
-
-      setState(() {});
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+      return BaseModel<DoctorProfile>()..data = response;
+    } catch (error) {
+      return BaseModel<DoctorProfile>()..setException(ServerError.withError(error: error));
+    } finally {
+      if (mounted) setState(() => _callSettingBusy = false);
     }
-    return BaseModel()..data = response;
   }
 
-  /// update vCall permission
-  Future<BaseModel<UpdateProfile>> updateVCall(vCallData) async {
-    UpdateProfile response;
-
-    Map<String, dynamic> body = {"patient_vcall": vCallData};
-    try {
-      response = await RestClient(RetroApi().dioData()).updatePatientVcallRequest(body);
-
-      if (response.success == true) {
-        Fluttertoast.showToast(msg: response.msg!);
-      }
-
-      setState(() {});
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+  /// Display confirmed server state only; never optimistically grant permission.
+  Future<BaseModel<UpdateProfile>> updateVCall(int vCallData) async {
+    if (!mounted || _callSettingBusy || !_callSettingKnown || ![0, 1].contains(vCallData)) {
+      return BaseModel<UpdateProfile>();
     }
-    return BaseModel()..data = response;
+    setState(() => _callSettingBusy = true);
+    try {
+      final response = await RestClient(RetroApi().dioData()).updatePatientVcallRequest({"patient_vcall": vCallData})
+          .timeout(const Duration(seconds: 20));
+      if (mounted) {
+        if (response.success == true) {
+          setState(() => isCallEnable = vCallData == 1);
+          Fluttertoast.showToast(msg: 'Call permission updated.');
+        } else {
+          setState(() => _callSettingKnown = false);
+          Fluttertoast.showToast(msg: 'Permission was not confirmed. Refresh before trying again.');
+        }
+      }
+      return BaseModel<UpdateProfile>()..data = response;
+    } catch (error) {
+      if (mounted) {
+        setState(() => _callSettingKnown = false);
+        Fluttertoast.showToast(msg: 'Permission was not confirmed. Refresh before trying again.');
+      }
+      return BaseModel<UpdateProfile>()..setException(ServerError.withError(error: error));
+    } finally {
+      if (mounted) setState(() => _callSettingBusy = false);
+    }
   }
 }
