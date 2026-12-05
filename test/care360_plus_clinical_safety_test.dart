@@ -74,11 +74,14 @@ void main() {
     expect(signIn, isNot(contains('authProvider.handleSignIn(email:')));
     final loginSuccess = signIn.indexOf('if (response.success == true)');
     final identityWrite = signIn.indexOf(
-        'await SharedPreferenceHelper.setString(Preferences.user_email, email.text)');
+        'await SharedPreferenceHelper.setString(Preferences.user_email, submittedEmail)');
     expect(loginSuccess, greaterThanOrEqualTo(0));
     expect(identityWrite, greaterThan(loginSuccess));
+    expect(signIn, contains('final submittedEmail = email.text.trim()'));
+    expect(signIn, contains('final loginAsProvider = _loginAsProvider'));
+    expect(signIn, contains('if (loginAsProvider)'));
     expect(signIn, contains(
-        'await SharedPreferenceHelper.setString(Preferences.user_role, _loginAsProvider'));
+        'await SharedPreferenceHelper.setString(Preferences.user_role, loginAsProvider'));
     expect(signIn, contains(
         'await SharedPreferenceHelper.setBoolean(Preferences.is_logged_in, true)'));
     final profileWrite = signIn.indexOf(
