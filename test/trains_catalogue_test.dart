@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../lib/model/course_model.dart';
@@ -191,4 +192,24 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('course application cannot launch twice while opening', (tester) async {
+    final pending = Completer<bool>();
+    var launches = 0;
+    await tester.pumpWidget(MaterialApp(home: TrainsCourseDetail(
+      course: c('Course', amount: 1000, link: 'https://example.org/apply'),
+      opener: (_) { launches++; return pending.future; },
+    )));
+    final button = find.byKey(const Key('trains-apply'));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pump();
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    expect(launches, 1);
+    pending.complete(true);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
 }
