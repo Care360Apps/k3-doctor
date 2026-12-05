@@ -351,6 +351,7 @@ class _MyAppState extends State<MyApp> {
               builder: (context, navigatorChild) => Stack(
                 children: [
                   if (navigatorChild != null) navigatorChild,
+                  if (MediaQuery.viewInsetsOf(context).bottom == 0)
                   PositionedDirectional(
                     end: 10,
                     bottom: 64,
@@ -413,11 +414,23 @@ class _MyAppState extends State<MyApp> {
                   backgroundColor: Color(0xFF123E4D),
                   foregroundColor: Colors.white,
                 ),
+                inputDecorationTheme: InputDecorationTheme(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                outlinedButtonTheme: OutlinedButtonThemeData(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF123E4D),
+                    minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
                 elevatedButtonTheme: ElevatedButtonThemeData(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF087D76),
                     foregroundColor: Colors.white,
                     minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ),
