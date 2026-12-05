@@ -14,4 +14,11 @@ void main() {
     expect(practice, contains('ClinicalEncounterRegisterScreen'));
     expect(practice, contains('_practiceTile('));
   });
+  test('Appointment history ignores superseded availability responses', () {
+    final code = File('lib/screens/appointment/appointment_history.dart').readAsStringSync();
+    expect(code, contains('final request = ++_historyRequest'));
+    expect(code, contains('request != _historyRequest'));
+    expect(code, contains('request == _historyRequest'));
+  });
+
 }
