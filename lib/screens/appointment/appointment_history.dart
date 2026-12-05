@@ -1063,11 +1063,14 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
     await request;
   }
 
+  int _historyRequest = 0;
   Future<BaseModel<AppointmentHistory>> appointmentHistoryScreen() async {
+    final request = ++_historyRequest;
     AppointmentHistory response;
     try {
       response = await RestClient(RetroApi().dioData())
           .appointmentHistoryScreenRequest().timeout(const Duration(seconds: 30));
+      if (!mounted || request != _historyRequest) return BaseModel()..data = response;
       if (response.success != true || response.data?.upcomingAppointment == null || response.data?.pastAppointment == null) {
         if (mounted) setState(() { _historyLoadFailed = true; });
         return BaseModel()..data = response;
@@ -1086,7 +1089,7 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
       }
     } catch (error) {
       // Transport errors can contain patient data or authorization headers.
-      if (mounted) setState(() { _historyLoadFailed = true; });
+      if (mounted && request == _historyRequest) setState(() { _historyLoadFailed = true; });
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
