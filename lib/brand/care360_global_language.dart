@@ -51,10 +51,11 @@ class _Care360GlobalLanguageSwitchState
       final selected = await showModalBottomSheet<String>(
         context: overlayContext,
         useRootNavigator: true,
-        isScrollControlled: false,
+        isScrollControlled: true,
         builder: (sheetContext) {
           sheetRoute = ModalRoute.of(sheetContext);
           return SafeArea(
+          child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -78,6 +79,7 @@ class _Care360GlobalLanguageSwitchState
                   onTap: () => Navigator.of(sheetContext).pop(entry.key),
                 ),
             ],
+          ),
           ),
         );
         },
@@ -121,6 +123,8 @@ class _Care360GlobalLanguageSwitchState
         button: true,
         child: IconButton(
           key: const Key('care360-language-every-screen'),
+          // This persistent control sits above Navigator's Overlay.
+          // Its enclosing Semantics supplies the accessible label.
           icon: const Icon(
               Icons.language, color: Color(0xFF137D66), size: 23),
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

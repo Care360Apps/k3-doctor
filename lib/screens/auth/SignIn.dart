@@ -175,11 +175,13 @@ class _SignInState extends State<SignIn> {
 
                                   Text(
                                     getTranslated(context, AppString.login_heading).toString(),
-                                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0XFF333333)),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 28, height: 1.2, fontWeight: FontWeight.w800, color: Color(0xFF123E4D)),
                                   ),
                                   Text(
                                     getTranslated(context, AppString.login_to_your_account).toString(),
-                                    style: TextStyle(fontSize: width * 0.04, color: subheading),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF526F77)),
                                   ),
                                   SizedBox(height: 8),
                                   Padding(
@@ -194,7 +196,7 @@ class _SignInState extends State<SignIn> {
                                         children: [
                                           Expanded(
                                             child: GestureDetector(
-                                              onTap: () {
+                                              onTap: _loginInProgress ? null : () {
                                                 if (_loginAsProvider) {
                                                   setState(() {
                                                     _loginAsProvider = false;
@@ -202,6 +204,7 @@ class _SignInState extends State<SignIn> {
                                                 }
                                               },
                                               child: Container(
+                                                constraints: const BoxConstraints(minHeight: 48),
                                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                                 decoration: BoxDecoration(
                                                   color: _loginAsProvider ? Colors.transparent : loginButton,
@@ -222,7 +225,7 @@ class _SignInState extends State<SignIn> {
                                           SizedBox(width: 6),
                                           Expanded(
                                             child: GestureDetector(
-                                              onTap: () {
+                                              onTap: _loginInProgress ? null : () {
                                                 if (!_loginAsProvider) {
                                                   setState(() {
                                                     _loginAsProvider = true;
@@ -230,6 +233,7 @@ class _SignInState extends State<SignIn> {
                                                 }
                                               },
                                               child: Container(
+                                                constraints: const BoxConstraints(minHeight: 48),
                                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                                 decoration: BoxDecoration(
                                                   color: _loginAsProvider ? loginButton : Colors.transparent,
@@ -262,26 +266,33 @@ class _SignInState extends State<SignIn> {
                                       ),
                                       decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(10)),
                                       child: TextFormField(
+                                        key: const Key('care360-plus-signin-email'),
                                         controller: email,
-                                        keyboardType: TextInputType.text,
-                                        textAlign: TextAlign.justify,
+                                        readOnly: _loginInProgress,
+                                        keyboardType: TextInputType.emailAddress,
+                                        textInputAction: TextInputAction.next,
+                                        autofillHints: const [AutofillHints.username, AutofillHints.email],
+                                        autocorrect: false,
+                                        textCapitalization: TextCapitalization.none,
                                         style: TextStyle(
                                           fontSize: 16,
                                           color: hintColor,
                                         ),
                                         decoration: InputDecoration(
                                           border: InputBorder.none,
-                                          hintText: getTranslated(context, AppString.login_email_hint).toString(),
+                                          labelText: getTranslated(context, AppString.login_email_hint).toString(),
+                                          hintText: 'name@example.com',
+                                          prefixIcon: const Icon(Icons.mail_outline_rounded, color: Color(0xFF087D76)),
                                           hintStyle: TextStyle(
                                             fontSize: 14,
                                             color: hintColor,
                                           ),
                                         ),
                                         validator: (String? value) {
-                                          if (value!.isEmpty) {
+                                          if (value == null || value.trim().isEmpty) {
                                             return getTranslated(context, AppString.please_enter_email).toString();
                                           }
-                                          if (!RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+").hasMatch(value)) {
+                                          if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())) {
                                             return getTranslated(context, AppString.please_enter_valid_email).toString();
                                           }
                                           return null;
@@ -297,19 +308,31 @@ class _SignInState extends State<SignIn> {
                                       ),
                                       decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(10)),
                                       child: TextFormField(
+                                        key: const Key('care360-plus-signin-password'),
                                         controller: password,
-                                        keyboardType: TextInputType.name,
+                                        readOnly: _loginInProgress,
+                                        keyboardType: TextInputType.visiblePassword,
+                                        textInputAction: TextInputAction.done,
+                                        autofillHints: const [AutofillHints.password],
+                                        autocorrect: false,
+                                        enableSuggestions: false,
+                                        onFieldSubmitted: (_) {
+                                          if (_loginInProgress || Care360ConnectionError.isOfflinePreview(Apis.baseUrl)) return;
+                                          if (_formkey.currentState?.validate() == true) callApiForLogin();
+                                        },
                                         style: TextStyle(fontSize: 16, color: hintColor),
                                         decoration: InputDecoration(
                                           border: InputBorder.none,
-                                          hintText: getTranslated(context, AppString.login_password_hint).toString(),
+                                          labelText: getTranslated(context, AppString.login_password_hint).toString(),
+                                          prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF087D76)),
                                           hintStyle: TextStyle(fontSize: 14, color: hintColor),
                                           suffixIcon: IconButton(
+                                            tooltip: _isHidden ? 'Show password' : 'Hide password',
                                             icon: Icon(
                                               _isHidden ? Icons.visibility : Icons.visibility_off,
                                               color: passwordVisibility,
                                             ),
-                                            onPressed: () {
+                                            onPressed: _loginInProgress ? null : () {
                                               setState(() {
                                                 _isHidden = !_isHidden;
                                               });
@@ -318,7 +341,7 @@ class _SignInState extends State<SignIn> {
                                         ),
                                         obscureText: _isHidden,
                                         validator: (String? value) {
-                                          if (value!.isEmpty) {
+                                          if (value == null || value.isEmpty) {
                                             return getTranslated(context, AppString.please_enter_password).toString();
                                           } else if (value.length < 6) {
                                             return getTranslated(context, AppString.please_enter_valid_password).toString();
@@ -332,9 +355,11 @@ class _SignInState extends State<SignIn> {
                                   Container(
                                     margin: EdgeInsets.symmetric(horizontal: 30),
                                     width: width * 1.0,
-                                    height: height * 0.07,
+                                    constraints: const BoxConstraints(minHeight: 52),
                                     child: ElevatedButton(
-                                      child: Text(
+                                      child: _loginInProgress
+                                          ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                                          : Text(
                                         getTranslated(context, AppString.login_button).toString(),
                                         style: TextStyle(fontSize: width * 0.045),
                                         textAlign: TextAlign.center,
@@ -352,7 +377,7 @@ class _SignInState extends State<SignIn> {
                                       style: TextStyle(fontSize: width * 0.042, color: ForgotPasswordScreen),
                                       textAlign: TextAlign.center,
                                     ),
-                                    onPressed: () {
+                                    onPressed: _loginInProgress ? null : () {
                                       Navigator.pushNamed(context, 'ForgotPasswordScreen');
                                     },
                                   ),
@@ -370,7 +395,7 @@ class _SignInState extends State<SignIn> {
                                           getTranslated(context, AppString.login_sign_up).toString(),
                                           style: TextStyle(fontSize: width * 0.04, color: loginButton, fontWeight: FontWeight.bold),
                                         ),
-                                        onPressed: () {
+                                        onPressed: _loginInProgress ? null : () {
                                           Navigator.pushNamed(context, 'signup');
                                         },
                                       )
@@ -385,7 +410,10 @@ class _SignInState extends State<SignIn> {
   Future<BaseModel<Login>> callApiForLogin() async {
     if (_loginInProgress) return BaseModel<Login>();
     setState(() => _loginInProgress = true);
-    Map<String, dynamic> body = {"email": email.text, "password": password.text, "device_token": SharedPreferenceHelper.getString(Preferences.device_token)};
+    FocusScope.of(context).unfocus();
+    final loginAsProvider = _loginAsProvider;
+    final submittedEmail = email.text.trim();
+    Map<String, dynamic> body = {"email": submittedEmail, "password": password.text, "device_token": SharedPreferenceHelper.getString(Preferences.device_token)};
 
     // Do not persist an unverified clinician identity before Laravel accepts
     // the login. Never store the clinician password in app preferences.
@@ -393,13 +421,12 @@ class _SignInState extends State<SignIn> {
     Login response;
 
     try {
-      CommonFunction.onLoading(context);
-      if (_loginAsProvider) {
+      if (loginAsProvider) {
         response = await RestClient(RetroApi().dioData()).providerLoginRequest(body);
       } else {
         response = await RestClient(RetroApi().dioData()).loginRequest(body);
       }
-      CommonFunction.hideDialog(context);
+      if (!mounted) return BaseModel()..data = response;
 
       if (response.success == true) {
         final issuedToken = response.data?.token?.trim();
@@ -408,13 +435,13 @@ class _SignInState extends State<SignIn> {
           throw StateError('Missing secure session token');
         }
         await SharedPreferenceHelper.setString(Preferences.auth_token, issuedToken);
-        await SharedPreferenceHelper.setString(Preferences.user_email, email.text);
+        await SharedPreferenceHelper.setString(Preferences.user_email, submittedEmail);
         if (!mounted) return BaseModel()..data = response;
         await SharedPreferenceHelper.setString(Preferences.name, response.data!.name ?? '');
         await SharedPreferenceHelper.setString(Preferences.phone_no, response.data!.phone ?? '');
-        await SharedPreferenceHelper.setString(Preferences.email, response.data!.email ?? email.text);
+        await SharedPreferenceHelper.setString(Preferences.email, response.data!.email ?? submittedEmail);
         await SharedPreferenceHelper.setString(Preferences.image, response.data!.image ?? '');
-        await SharedPreferenceHelper.setString(Preferences.user_role, _loginAsProvider ? 'provider' : 'doctor');
+        await SharedPreferenceHelper.setString(Preferences.user_role, loginAsProvider ? 'provider' : 'doctor');
         await SharedPreferenceHelper.setInt(Preferences.is_filled, response.data!.isFilled ?? 0);
         if (response.data!.approvalStatus != null) {
           await SharedPreferenceHelper.setString(Preferences.approval_status, response.data!.approvalStatus!);
@@ -448,7 +475,7 @@ class _SignInState extends State<SignIn> {
               doctorAppId: response.data!.id.toString(),
               nickname: response.data!.name ?? '',
               photoUrl: response.data!.fullImage ?? '',
-              userType: _loginAsProvider ? 'provider' : 'doctor',
+              userType: loginAsProvider ? 'provider' : 'doctor',
             );
           } catch (_) {}
         }
@@ -486,7 +513,6 @@ class _SignInState extends State<SignIn> {
       }
     } catch (error) {
       if (mounted) {
-        CommonFunction.hideDialog(context);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(Care360ConnectionError.describe(error, apiBaseUrl: Apis.baseUrl)),
         ));
