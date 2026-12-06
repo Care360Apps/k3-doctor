@@ -334,5 +334,19 @@
   "view_more": "عرض المزيد...",
   "view_pdf_button": "عرض Pdf",
   "withdrawal_available_balance": "الرصيد المتاح",
-  "withdrawal_minimum_amount": "الحد الأدنى لمبلغ السحب"
+  "withdrawal_minimum_amount": "الحد الأدنى لمبلغ السحب",
+  "language_picker_title": "اختر اللغة",
+  "language_picker_semantics": "تغيير اللغة",
+  "language_picker_error": "تعذّر تغيير اللغة. يُرجى المحاولة مجددًا.",
+  "plus_quick_appointments": "المواعيد",
+  "plus_quick_schedule": "الجدول",
+  "plus_quick_notes": "الملاحظات السريرية",
+  "plus_quick_messages": "الرسائل",
+  "plus_quick_review": "مراجعة الاستشارات",
+  "plus_quick_availability": "إدارة أوقات التوفّر",
+  "plus_quick_workspace_action": "فتح مساحة العمل السريري",
+  "plus_quick_conversations": "فتح المحادثات",
+  "plus_quick_hero_title": "مساحة عملك للرعاية الصحية",
+  "plus_quick_hero_subtitle": "أدواتك السريرية في مكان واحد.",
+  "plus_quick_heading": "إجراءات سريعة"
 }

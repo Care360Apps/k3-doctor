@@ -336,5 +336,19 @@
   "view_more": "View More...",
   "view_pdf_button": "View Pdf",
   "withdrawal_available_balance": "Available balance",
-  "withdrawal_minimum_amount": "Minimum withdrawal amount"
+  "withdrawal_minimum_amount": "Minimum withdrawal amount",
+  "language_picker_title": "Choose language",
+  "language_picker_semantics": "Change language",
+  "language_picker_error": "Could not change language. Please try again.",
+  "plus_quick_appointments": "Appointments",
+  "plus_quick_schedule": "Schedule",
+  "plus_quick_notes": "Clinical notes",
+  "plus_quick_messages": "Messages",
+  "plus_quick_review": "Review consultations",
+  "plus_quick_availability": "Manage availability",
+  "plus_quick_workspace_action": "Open your clinical workspace",
+  "plus_quick_conversations": "Open conversations",
+  "plus_quick_hero_title": "Your care workspace",
+  "plus_quick_hero_subtitle": "Your clinical tools, in one place.",
+  "plus_quick_heading": "Quick actions"
 }

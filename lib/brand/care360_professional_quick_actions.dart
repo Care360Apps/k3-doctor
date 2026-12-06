@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../localization/language_localization.dart';
+
 enum Care360ProfessionalDestination {
   appointments,
   schedule,
@@ -20,23 +22,26 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
   static const _teal = Color(0xFF087D76);
   static const _entries = <_QuickAction>[
     _QuickAction(Care360ProfessionalDestination.appointments,
-        'Appointments', Icons.calendar_month_outlined),
+        'plus_quick_appointments', 'Appointments', Icons.calendar_month_outlined),
     _QuickAction(Care360ProfessionalDestination.schedule,
-        'Schedule', Icons.access_time_rounded),
+        'plus_quick_schedule', 'Schedule', Icons.access_time_rounded),
     _QuickAction(Care360ProfessionalDestination.notes,
-        'Clinical notes', Icons.description_outlined),
+        'plus_quick_notes', 'Clinical notes', Icons.description_outlined),
     _QuickAction(Care360ProfessionalDestination.messages,
-        'Messages', Icons.chat_bubble_outline_rounded),
+        'plus_quick_messages', 'Messages', Icons.chat_bubble_outline_rounded),
   ];
 
-  String _description(Care360ProfessionalDestination destination) {
+  String _description(BuildContext context, Care360ProfessionalDestination destination) {
     switch (destination) {
-      case Care360ProfessionalDestination.appointments: return 'Review consultations';
-      case Care360ProfessionalDestination.schedule: return 'Manage availability';
-      case Care360ProfessionalDestination.notes: return 'Open your clinical workspace';
-      case Care360ProfessionalDestination.messages: return 'Open conversations';
+      case Care360ProfessionalDestination.appointments: return _copy(context, 'plus_quick_review', 'Review consultations');
+      case Care360ProfessionalDestination.schedule: return _copy(context, 'plus_quick_availability', 'Manage availability');
+      case Care360ProfessionalDestination.notes: return _copy(context, 'plus_quick_workspace_action', 'Open your clinical workspace');
+      case Care360ProfessionalDestination.messages: return _copy(context, 'plus_quick_conversations', 'Open conversations');
     }
   }
+
+  String _copy(BuildContext context, String key, String fallback) =>
+      LanguageLocalization.of(context)?.getTranslateValue(key) ?? fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -58,31 +63,31 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'CARE360 PLUS',
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Color(0xFFBCECE5),
                           letterSpacing: 1.25,
                           fontWeight: FontWeight.w800,
                           fontSize: 10,
                         ),
                       ),
-                      SizedBox(height: 7),
+                      const SizedBox(height: 7),
                       Text(
-                        'Your care workspace',
-                        style: TextStyle(
+                        _copy(context, 'plus_quick_hero_title', 'Your care workspace'),
+                        style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                           fontSize: 24,
                         ),
                       ),
-                      SizedBox(height: 6),
+                      const SizedBox(height: 6),
                       Text(
-                        'Your clinical tools, in one place.',
+                        _copy(context, 'plus_quick_hero_subtitle', 'Your clinical tools, in one place.'),
                         style: TextStyle(color: Color(0xFFE3F1EF), fontSize: 14),
                       ),
                     ],
@@ -112,8 +117,8 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          const Text(
-            'Quick actions',
+          Text(
+            _copy(context, 'plus_quick_heading', 'Quick actions'),
             style: TextStyle(
               fontSize: 20, fontWeight: FontWeight.w800, color: _navy,
             ),
@@ -166,12 +171,12 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
                               const Icon(Icons.arrow_forward_rounded, size: 18, color: _teal),
                             ]),
                             const SizedBox(height: 14),
-                            Text(entry.label, style: const TextStyle(
+                            Text(_copy(context, entry.labelKey, entry.fallback), style: const TextStyle(
                               color: _navy, fontWeight: FontWeight.w800,
                               fontSize: 16, height: 1.25,
                             )),
                             const SizedBox(height: 5),
-                            Text(_description(entry.destination), style: const TextStyle(
+                            Text(_description(context, entry.destination), style: const TextStyle(
                               color: Color(0xFF405E66), fontSize: 13, height: 1.35,
                             )),
                           ],
@@ -190,9 +195,10 @@ class Care360ProfessionalQuickActions extends StatelessWidget {
 }
 
 class _QuickAction {
-  const _QuickAction(this.destination, this.label, this.icon);
+  const _QuickAction(this.destination, this.labelKey, this.fallback, this.icon);
 
   final Care360ProfessionalDestination destination;
-  final String label;
+  final String labelKey;
+  final String fallback;
   final IconData icon;
 }
