@@ -1,6 +1,9 @@
 name: Care360 Plus offline Android APK (manual; synthetic only)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/offline-android-apk.yml']
 permissions:
   contents: read
 concurrency:
@@ -8,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   isolated-android:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'qa/plus-bluestacks-x64'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -47,18 +51,29 @@ jobs:
       - name: Build Android debug APK only
         run: >-
           flutter build apk --no-pub --debug
-          --target-platform=android-arm64
+          --target-platform=android-x64 --split-per-abi
           --dart-define=K3_BUILD_ENV=staging
           --dart-define-from-file="${{ runner.temp }}/k3_offline_dart_defines.json"
       - name: Label isolated debug APK
         run: |
-          test -s build/app/outputs/flutter-apk/app-debug.apk
+          apk=build/app/outputs/flutter-apk/app-x86_64-debug.apk
+          test -s "$apk"
+          python3 - "$apk" <<'PY'
+          import sys
+          import zipfile
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              with archive.open("lib/x86_64/libflutter.so") as engine:
+                  header = engine.read(20)
+              if header[:6] != b"\x7fELF\x02\x01" or int.from_bytes(header[18:20], "little") != 62:
+                  raise SystemExit("The packaged Flutter engine is not x86-64")
+          PY
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-debug.apk dist/care360-plus-OFFLINE-TEST.apk
+          cp "$apk" dist/care360-plus-offline-x86_64-debug.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           printf '%s\n'             'SYNTHETIC OFFLINE Care360 Plus debug APK only.'             'Package name has .k3sandbox suffix, not the Play Store package.'             'No real backend, user accounts, patient data or payment testing.'             > dist/README.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: care360-plus-isolated-android-debug
+          name: care360-plus-offline-x86-64-apk
           path: dist/
           retention-days: 3
           if-no-files-found: error
