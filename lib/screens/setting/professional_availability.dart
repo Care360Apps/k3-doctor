@@ -8,6 +8,7 @@ import '../../retrofit/apis.dart';
 import '../../brand/care360_professional_role.dart';
 import '../../constant/prefConstatnt.dart';
 import '../../constant/preferences.dart';
+import '../../localization/plus_navigation_labels.dart';
 
 /// Explicit, temporary service-area publication. No passive location tracking.
 /// Requires backend migration + NearbyCareController before enabling real shifts.
@@ -219,7 +220,7 @@ class _ProfessionalAvailabilityScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F6),
       appBar: AppBar(
-        title: const Text('Nearby Care availability'),
+        title: Text(plusNavigationLabel(context, 'plus_nearby_availability', 'Nearby Care availability')),
         backgroundColor: Colors.white,
         foregroundColor: _navy,
       ),

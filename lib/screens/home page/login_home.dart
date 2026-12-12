@@ -25,6 +25,7 @@ import '../setting/professional_availability.dart';
 import '../../brand/care360_professional_quick_actions.dart';
 import '../../brand/care360_professional_role.dart';
 import '../appointment/doctor_practice_screen.dart';
+import '../../localization/plus_navigation_labels.dart';
 import 'package:doctro/screens/subscription/Subscription.dart';
 import 'package:doctro/screens/videoCall/video_Call.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -447,7 +448,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           backgroundColor: const Color(0xFF08785E),
           foregroundColor: Colors.white,
           icon: const Icon(Icons.location_on_outlined),
-          label: const Text('Nearby Care'),
+          label: Text(plusNavigationLabel(context, 'plus_nearby_care', 'Nearby Care')),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => const ProfessionalAvailabilityScreen(),
           )),
@@ -681,13 +682,13 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                   if (Care360ProfessionalRole.canCreatePrescription(SharedPreferenceHelper.getString(Preferences.user_role)))
                                     Card(margin: const EdgeInsets.all(16), child: ListTile(
                                       leading: const Icon(Icons.local_hospital_outlined),
-                                      title: const Text('My medical practice'),
+                                      title: Text(plusNavigationLabel(context, 'plus_medical_practice', 'My medical practice')),
                                       subtitle: const Text('Profile, schedule and clinical consultations'),
                                       trailing: const Icon(Icons.chevron_right),
                                       onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DoctorPracticeScreen())),
                                     )),
-                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(key: const Key('plus-trains'), leading: const Icon(Icons.school_outlined), title: const Text('Trains'), subtitle: const Text('Explore CNU and SpeakOut courses'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.pushNamed(context, 'Courses'))),
-                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Professional services'), subtitle: const Text('Training & CPD, Workforce and organizations roadmap'), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const Care360ServicesRoadmap(professional: true))))),
+                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(key: const Key('plus-trains'), leading: const Icon(Icons.school_outlined), title: Text(plusNavigationLabel(context, 'plus_training', 'Training')), subtitle: Text(plusNavigationLabel(context, 'plus_explore_courses', 'Explore CNU and SpeakOut courses')), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.pushNamed(context, 'Courses'))),
+                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(leading: const Icon(Icons.school_outlined), title: Text(plusNavigationLabel(context, 'plus_professional_services', 'Professional services')), subtitle: Text(plusNavigationLabel(context, 'plus_training_and_cpd', 'Training & CPD, Workforce and organizations roadmap')), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const Care360ServicesRoadmap(professional: true))))),
                                   Care360ProfessionalQuickActions(
                                     onOpen: (destination) {
                                       switch (destination) {

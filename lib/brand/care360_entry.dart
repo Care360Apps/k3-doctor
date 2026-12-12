@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../localization/language_localization.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const _ink = Color(0xFF123E4D);
@@ -135,6 +136,9 @@ class Care360Welcome extends StatefulWidget {
 }
 
 class _Care360WelcomeState extends State<Care360Welcome> {
+  String _copy(String key, String fallback) =>
+      LanguageLocalization.of(context)?.getTranslateValue(key) ?? fallback;
+
   int _page = 0;
   bool _finishing = false;
 
@@ -144,7 +148,7 @@ class _Care360WelcomeState extends State<Care360Welcome> {
     try { await widget.onComplete(); }
     catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not continue. Please try again.')));
+        SnackBar(content: Text(_copy('plus_onboarding_retry', 'Could not continue. Please try again.'))));
     } finally { if (mounted) setState(() => _finishing = false); }
   }
 
@@ -169,7 +173,7 @@ class _Care360WelcomeState extends State<Care360Welcome> {
               Column(children: [
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Flexible(child: Care360Brand(professional: widget.professional)),
-                  TextButton(onPressed: _finishing ? null : _finish, child: const Text('Skip')),
+                  TextButton(onPressed: _finishing ? null : _finish, child: Text(_copy('plus_onboarding_skip', 'Skip'))),
                 ]),
                 const SizedBox(height: 18),
                 _CarePhoto(photoIndex: widget.professional ? [2, 1, 0][_page] : _page),
@@ -200,7 +204,7 @@ class _Care360WelcomeState extends State<Care360Welcome> {
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
-                  child: Text(_page == 2 ? 'Get started' : 'Continue', style: const TextStyle(fontSize: 16)),
+                  child: Text(_page == 2 ? _copy('plus_onboarding_get_started', 'Get started') : _copy('plus_onboarding_continue', 'Continue'), style: const TextStyle(fontSize: 16)),
                 )),
               ]),
               const CnuAttribution(),

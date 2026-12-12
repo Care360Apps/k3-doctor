@@ -212,7 +212,7 @@ class _SignInState extends State<SignIn> {
                                                 ),
                                                 alignment: Alignment.center,
                                                 child: Text(
-                                                  'Doctor',
+                                                  getTranslated(context, 'plus_auth_doctor_role').toString(),
                                                   style: TextStyle(
                                                     fontSize: width * 0.038,
                                                     color: _loginAsProvider ? hintColor : Colors.white,
@@ -327,7 +327,8 @@ class _SignInState extends State<SignIn> {
                                           prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF087D76)),
                                           hintStyle: TextStyle(fontSize: 14, color: hintColor),
                                           suffixIcon: IconButton(
-                                            tooltip: _isHidden ? 'Show password' : 'Hide password',
+                                            tooltip: getTranslated(context, _isHidden
+                                                ? 'plus_auth_show_password' : 'plus_auth_hide_password').toString(),
                                             icon: Icon(
                                               _isHidden ? Icons.visibility : Icons.visibility_off,
                                               color: passwordVisibility,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../model/course_model.dart';
+import '../localization/plus_navigation_labels.dart';
 import 'course_loader.dart';
 
 const _ink = Color(0xFF123E4D),
@@ -82,13 +83,13 @@ class _TrainsCatalogueState extends State<TrainsCatalogue>
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
-        title: const Text('Trains'),
+        title: Text(plusNavigationLabel(context, 'plus_training', 'Training')),
         backgroundColor: _paper,
         foregroundColor: _ink,
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: 'Refresh courses',
+            tooltip: plusNavigationLabel(context, 'plus_courses_refresh', 'Refresh courses'),
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
@@ -106,26 +107,26 @@ class _TrainsCatalogueState extends State<TrainsCatalogue>
                 borderRadius: BorderRadius.circular(24),
                 gradient: const LinearGradient(colors: [_ink, Color(0xFF12666A)]),
               ),
-              child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.school_outlined, color: Color(0xFFBDEAE0), size: 32),
-                SizedBox(height: 12),
-                Text('CARE360 TRAINS', style: TextStyle(color: Color(0xFFBDEAE0), fontWeight: FontWeight.w800, letterSpacing: 1)),
-                SizedBox(height: 8),
-                Text('Build your next skill', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
-                SizedBox(height: 8),
-                Text('Explore CNU and SpeakOut courses. Apply directly with the provider.', style: TextStyle(fontSize: 16, height: 1.4, color: Colors.white)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.school_outlined, color: Color(0xFFBDEAE0), size: 32),
+                const SizedBox(height: 12),
+                Text(plusNavigationLabel(context, 'plus_training_brand', 'CARE360 TRAINING'), style: const TextStyle(color: Color(0xFFBDEAE0), fontWeight: FontWeight.w800, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                const Text('Build your next skill', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
+                const SizedBox(height: 8),
+                const Text('Explore CNU and SpeakOut courses. Apply directly with the provider.', style: TextStyle(fontSize: 16, height: 1.4, color: Colors.white)),
               ]),
             ),
             const SizedBox(height: 20),
             TextField(
               key: const Key('trains-search'),
               onChanged: (v) => setState(() => _query = v),
-              decoration: const InputDecoration(
-                labelText: 'Search courses',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                labelText: plusNavigationLabel(context, 'plus_courses_search', 'Search courses'),
+                prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 14),
@@ -156,27 +157,29 @@ class _TrainsCatalogueState extends State<TrainsCatalogue>
                 )),
               ),
             if (_loading)
-              const Center(
+              Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(),
+                  padding: const EdgeInsets.all(32),
+                  child: CircularProgressIndicator(
+                    semanticsLabel: plusNavigationLabel(context, 'plus_courses_loading', 'Loading courses'),
+                  ),
                 ),
               )
             else if (_failed)
               Column(
                 children: [
-                  const Text(
-                    'Courses could not be loaded. Check your connection and sign in again if your session has expired.',
-                    style: TextStyle(fontSize: 16),
+                  Text(
+                    plusNavigationLabel(context, 'plus_courses_load_error', 'Courses could not be loaded. Check your connection and sign in again if your session has expired.'),
+                    style: const TextStyle(fontSize: 16),
                   ),
-                  TextButton(onPressed: _load, child: const Text('Retry')),
+                  TextButton(onPressed: _load, child: Text(plusNavigationLabel(context, 'plus_courses_retry', 'Retry'))),
                 ],
               )
             else if (rows.isEmpty)
               Text(
                 _courses.isEmpty
-                    ? 'No published courses yet. Please check back soon.'
-                    : 'No courses match these filters.',
+                    ? plusNavigationLabel(context, 'plus_courses_empty', 'No published courses yet. Please check back soon.')
+                    : plusNavigationLabel(context, 'plus_courses_no_matches', 'No courses match these filters.'),
                 style: const TextStyle(fontSize: 16),
               )
             else
@@ -373,7 +376,7 @@ class _TrainsCourseDetailState extends State<TrainsCourseDetail> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _paper,
     appBar: AppBar(
-      title: const Text('Course details'),
+      title: Text(plusNavigationLabel(context, 'plus_courses_details', 'Course details')),
       backgroundColor: _paper,
       foregroundColor: _ink,
       elevation: 0,
