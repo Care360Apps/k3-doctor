@@ -1,4 +1,5 @@
 import '../../brand/care360_services_roadmap.dart';
+import 'package:doctro/model/appointment_badge_tone.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1824,12 +1825,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
     }
 
     Color _statusColor(String? appointmentStatus) {
-      final upper = (appointmentStatus ?? '').toUpperCase();
-      final pendingLabel = getTranslated(context, AppString.status_pending).toString();
-      final cancelLabel = getTranslated(context, AppString.status_cancel).toString();
-      if (upper == pendingLabel) return colorWithOpacity(hintColor, 0.6);
-      if (upper == cancelLabel) return statusCancel;
-      return status;
+      return switch (appointmentBadgeTone(appointmentStatus)) {
+        AppointmentBadgeTone.pending => colorWithOpacity(hintColor, 0.6),
+        AppointmentBadgeTone.cancelled => statusCancel,
+        AppointmentBadgeTone.standard => status,
+      };
     }
 
     return Column(
