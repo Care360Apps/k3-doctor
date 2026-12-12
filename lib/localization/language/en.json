@@ -359,5 +359,13 @@
   "plus_nearby_availability": "Nearby Care availability",
   "plus_training_and_cpd": "Training & CPD, Workforce and organizations roadmap",
   "plus_explore_courses": "Explore CNU and SpeakOut courses",
-  "plus_course_catalogue": "CNU and SpeakOut course catalogue"
+  "plus_course_catalogue": "CNU and SpeakOut course catalogue",
+  "plus_courses_refresh": "Refresh courses",
+  "plus_courses_search": "Search courses",
+  "plus_courses_retry": "Retry",
+  "plus_courses_empty": "No published courses yet. Please check back soon.",
+  "plus_courses_no_matches": "No courses match these filters.",
+  "plus_courses_details": "Course details",
+  "plus_courses_loading": "Loading courses",
+  "plus_courses_load_error": "Courses could not be loaded. Check your connection and sign in again if your session has expired."
 }

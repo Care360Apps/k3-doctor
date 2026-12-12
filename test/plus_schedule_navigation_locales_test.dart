@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('Plus uses the selected catalog on schedule and navigation',
       (tester) async {
-    for (final entry in const {
+    for (final entry in {
       english: ['End Time', 'Monday', 'Training'],
       french: ['Heure de fin', 'Lundi', 'Formation'],
       igbo: ['Oge ngwụcha', 'Monday', 'Ọzụzụ'],
