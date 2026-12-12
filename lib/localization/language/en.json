@@ -336,5 +336,12 @@
   "view_more": "View More...",
   "view_pdf_button": "View Pdf",
   "withdrawal_available_balance": "Available balance",
-  "withdrawal_minimum_amount": "Minimum withdrawal amount"
+  "withdrawal_minimum_amount": "Minimum withdrawal amount",
+  "schedule_weekday_monday": "Monday",
+  "schedule_weekday_tuesday": "Tuesday",
+  "schedule_weekday_wednesday": "Wednesday",
+  "schedule_weekday_thursday": "Thursday",
+  "schedule_weekday_friday": "Friday",
+  "schedule_weekday_saturday": "Saturday",
+  "schedule_weekday_sunday": "Sunday"
 }

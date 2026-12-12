@@ -7,6 +7,7 @@ import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/working_hours.dart';
+import 'package:doctro/screens/schedule/schedule_weekday_label.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -206,7 +207,7 @@ class _ScheduleTimingsState extends State<ScheduleTimings> {
                                         Expanded(
                                           flex: 3,
                                           child: Text(
-                                            workingReq[index].dayIndex!,
+                                            scheduleWeekdayLabel(context, workingReq[index].dayIndex),
                                             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: hintColor),
                                           ),
                                         ),
