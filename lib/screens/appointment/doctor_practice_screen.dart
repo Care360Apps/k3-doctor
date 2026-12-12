@@ -2,6 +2,7 @@ import 'clinical_encounter_register.dart';
 import 'critical_results_screen.dart';
 import 'package:flutter/material.dart';
 import '../../brand/care360_professional_role.dart';
+import '../../localization/plus_navigation_labels.dart';
 import '../../constant/preferences.dart';
 import '../../constant/prefConstatnt.dart';
 import '../setting/professional_availability.dart';
@@ -17,7 +18,7 @@ class DoctorPracticeScreen extends StatelessWidget {
     );
     return Scaffold(
       backgroundColor: const Color(0xFFF5F8F7),
-      appBar: AppBar(title: const Text('My medical practice')),
+      appBar: AppBar(title: Text(plusNavigationLabel(context, 'plus_medical_practice', 'My medical practice'))),
       body: !doctor
           ? const Center(child: Text('This workspace is available to doctors.'))
           : ListView(
