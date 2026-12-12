@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../model/course_model.dart';
+import '../localization/plus_navigation_labels.dart';
 import 'course_loader.dart';
 
 const _ink = Color(0xFF123E4D),
@@ -82,7 +83,7 @@ class _TrainsCatalogueState extends State<TrainsCatalogue>
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
-        title: const Text('Trains'),
+        title: Text(plusNavigationLabel(context, 'plus_training', 'Training')),
         backgroundColor: _paper,
         foregroundColor: _ink,
         elevation: 0,
@@ -106,14 +107,14 @@ class _TrainsCatalogueState extends State<TrainsCatalogue>
                 borderRadius: BorderRadius.circular(24),
                 gradient: const LinearGradient(colors: [_ink, Color(0xFF12666A)]),
               ),
-              child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.school_outlined, color: Color(0xFFBDEAE0), size: 32),
-                SizedBox(height: 12),
-                Text('CARE360 TRAINS', style: TextStyle(color: Color(0xFFBDEAE0), fontWeight: FontWeight.w800, letterSpacing: 1)),
-                SizedBox(height: 8),
-                Text('Build your next skill', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
-                SizedBox(height: 8),
-                Text('Explore CNU and SpeakOut courses. Apply directly with the provider.', style: TextStyle(fontSize: 16, height: 1.4, color: Colors.white)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.school_outlined, color: Color(0xFFBDEAE0), size: 32),
+                const SizedBox(height: 12),
+                Text(plusNavigationLabel(context, 'plus_training_brand', 'CARE360 TRAINING'), style: const TextStyle(color: Color(0xFFBDEAE0), fontWeight: FontWeight.w800, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                const Text('Build your next skill', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
+                const SizedBox(height: 8),
+                const Text('Explore CNU and SpeakOut courses. Apply directly with the provider.', style: TextStyle(fontSize: 16, height: 1.4, color: Colors.white)),
               ]),
             ),
             const SizedBox(height: 20),

@@ -1,4 +1,13 @@
 {
+  "plus_medical_practice": "My medical practice",
+  "plus_professional_services": "Professional services",
+  "plus_training": "Training",
+  "plus_training_brand": "CARE360 TRAINING",
+  "plus_nearby_care": "Nearby Care",
+  "plus_nearby_availability": "Nearby Care availability",
+  "plus_training_and_cpd": "Training & CPD, Workforce and organizations roadmap",
+  "plus_explore_courses": "Explore CNU and SpeakOut courses",
+  "plus_course_catalogue": "CNU and SpeakOut course catalogue",
   "add_medicine_button": "Add Medicine",
   "afternoon": "Afternoon",
   "allow_patients_to_video_call_directly": "Allow patients to video call directly?",
