@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:doctro/model/appointment_badge_tone.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:doctro/model/appointment_history.dart';
 import 'package:doctro/retrofit/api_header.dart';
@@ -142,15 +143,11 @@ class _AppointmentHistoryScreen extends State<AppointmentHistoryScreen>
   }
 
   Color _statusColor(String? appointmentStatus) {
-    final upper = (appointmentStatus ?? '').toUpperCase();
-    if (upper ==
-        getTranslated(context, AppString.status_pending).toString()) {
-      return _colorWithOpacity(hintColor, 0.6);
-    } else if (upper ==
-        getTranslated(context, AppString.status_cancel).toString()) {
-      return statusCancel;
-    }
-    return status;
+    return switch (appointmentBadgeTone(appointmentStatus)) {
+      AppointmentBadgeTone.pending => _colorWithOpacity(hintColor, 0.6),
+      AppointmentBadgeTone.cancelled => statusCancel,
+      AppointmentBadgeTone.standard => status,
+    };
   }
 
   String _visitTypeLabel(String? visitType) {
