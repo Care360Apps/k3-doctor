@@ -63,5 +63,17 @@
   "register_password_hint": "Ọ̀rọ̀ aṣínà",
   "register_sign_in": "Wọlé",
   "subscription_doctor_name": "Orúkọ dókítà",
-  "upcoming_appointment": "Ti ń bọ̀"
+  "upcoming_appointment": "Ti ń bọ̀",
+  "schedule_add_more": "Fi àkókò míì kún un",
+  "schedule_end_time": "Àkókò ìparí",
+  "schedule_heading": "Ètò àkókò dókítà",
+  "schedule_schedule_title": "Ètò àkókò",
+  "schedule_start_time": "Àkókò ìbẹ̀rẹ̀",
+  "schedule_status": "Ipò",
+  "schedule_time_slot": "Àwọn àkókò tó wà",
+  "drawer_payments": "Ìsanwó",
+  "drawer_withdrawal": "Yíyọ owó",
+  "drawer_callHistory": "Ìtàn ìpè",
+  "payment_title": "Ìtàn ìsanwó",
+  "plus_training": "Ìdánilẹ́kọ̀ọ́"
 }

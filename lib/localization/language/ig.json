@@ -63,5 +63,17 @@
   "register_password_hint": "Okwuntughe",
   "register_sign_in": "Banye",
   "subscription_doctor_name": "Aha dọkịta",
-  "upcoming_appointment": "Na-abịa"
+  "upcoming_appointment": "Na-abịa",
+  "schedule_add_more": "Tinye oge ọzọ",
+  "schedule_end_time": "Oge ngwụcha",
+  "schedule_heading": "Usoro oge dọkịta",
+  "schedule_schedule_title": "Usoro oge",
+  "schedule_start_time": "Oge mmalite",
+  "schedule_status": "Ọnọdụ",
+  "schedule_time_slot": "Oge ndị dị",
+  "drawer_payments": "Ịkwụ ụgwọ",
+  "drawer_withdrawal": "Iwepụ ego",
+  "drawer_callHistory": "Akụkọ oku",
+  "payment_title": "Akụkọ ịkwụ ụgwọ",
+  "plus_training": "Ọzụzụ"
 }
