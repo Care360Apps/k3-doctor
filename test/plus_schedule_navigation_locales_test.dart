@@ -39,8 +39,8 @@ void main() {
     for (final entry in {
       english: ['End Time', 'Monday', 'Training'],
       french: ['Heure de fin', 'Lundi', 'Formation'],
-      igbo: ['Oge ngwụcha', 'Monday', 'Ọzụzụ'],
-      yoruba: ['Àkókò ìparí', 'Monday', 'Ìdánilẹ́kọ̀ọ́'],
+      igbo: ['Oge ngwụcha', 'Mọnde', 'Ọzụzụ'],
+      yoruba: ['Àkókò ìparí', 'Ọjọ́ Ajé', 'Ìdánilẹ́kọ̀ọ́'],
     }.entries) {
       await tester.pumpWidget(labels(entry.key));
       await tester.pumpAndSettle();

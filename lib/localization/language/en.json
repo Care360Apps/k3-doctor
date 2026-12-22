@@ -367,5 +367,17 @@
   "plus_courses_no_matches": "No courses match these filters.",
   "plus_courses_details": "Course details",
   "plus_courses_loading": "Loading courses",
-  "plus_courses_load_error": "Courses could not be loaded. Check your connection and sign in again if your session has expired."
+  "plus_courses_load_error": "Courses could not be loaded. Check your connection and sign in again if your session has expired.",
+  "plus_finance_retry": "Retry",
+  "plus_payment_records_unverified": "Payment records could not be verified.",
+  "plus_withdrawal_history_unavailable": "Withdrawal history unavailable.",
+  "plus_payout_account_required": "Payout Account Required",
+  "plus_payout_account_required_detail": "You need to add your bank account details before you can request a withdrawal.",
+  "plus_payout_add_account": "Add Account",
+  "plus_payout_later": "Later",
+  "plus_payout_add_first": "Add payout account first",
+  "plus_withdrawal_submitted_notice": "Withdrawal request submitted. This does not mean it has been paid.",
+  "plus_withdrawal_not_confirmed": "Withdrawal request was not confirmed. Check your request history.",
+  "plus_withdrawal_uncertain": "Submission status is uncertain. Check request history before retrying.",
+  "plus_withdrawal_refresh_verify": "Refresh and verify your balance and request history first."
 }

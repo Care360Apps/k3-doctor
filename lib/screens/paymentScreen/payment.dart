@@ -444,8 +444,8 @@ class _PaymentScreen extends State<PaymentScreen> {
                   if (_paymentsFailed) return ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(24),
-                    children: [const Text('Payment records could not be verified.', textAlign: TextAlign.center),
-                      TextButton(onPressed: _reloadPayments, child: const Text('Retry'))],
+                    children: [Text(getTranslated(context, 'plus_payment_records_unverified').toString(), textAlign: TextAlign.center),
+                      TextButton(onPressed: _reloadPayments, child: Text(getTranslated(context, 'plus_finance_retry').toString()))],
                   );
                   return GestureDetector(
                     behavior: HitTestBehavior.opaque,

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../lib/localization/language_localization.dart';
 
 void main() {
-  test('Plus has five-language localization with English fallback', () async {
+  test('Plus has five-language localization for account review', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final en = LanguageLocalization(const Locale('en', 'US'));
     await en.load();
@@ -15,7 +15,7 @@ void main() {
       expect(locale.getTranslateValue('chang_language'),
           isNot(en.getTranslateValue('chang_language')));
       expect(locale.getTranslateValue('home_account_pending'),
-          en.getTranslateValue('home_account_pending'));
+          isNot(en.getTranslateValue('home_account_pending')));
     }
   });
 

@@ -73,13 +73,13 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
             ),
             SizedBox(height: 16),
             Text(
-              'Payout Account Required',
+              _t('plus_payout_account_required', 'Payout Account Required'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: hintColor),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: 8),
             Text(
-              'You need to add your bank account details before you can request a withdrawal.',
+              _t('plus_payout_account_required_detail', 'You need to add your bank account details before you can request a withdrawal.'),
               style: TextStyle(fontSize: 13, color: passwordVisibility, height: 1.5),
               textAlign: TextAlign.center,
             ),
@@ -98,7 +98,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                     padding: EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Later'),
+                  child: Text(_t('plus_payout_later', 'Later')),
                 ),
               ),
               SizedBox(width: 10),
@@ -116,7 +116,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: Text('Add Account', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text(_t('plus_payout_add_account', 'Add Account'), style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -492,13 +492,13 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
       final res = await RestClient(RetroApi().dioData()).withdrawalRequestCreateRequest({'amount': amount});
       if (!mounted) return;
       if (res.success == true) {
-        CommonFunction.toastMessage('Withdrawal request submitted. This does not mean it has been paid.');
+        CommonFunction.toastMessage(_t('plus_withdrawal_submitted_notice', 'Withdrawal request submitted. This does not mean it has been paid.'));
         _amountController.clear();
       } else {
-        CommonFunction.toastMessage('Withdrawal request was not confirmed. Check your request history.');
+        CommonFunction.toastMessage(_t('plus_withdrawal_not_confirmed', 'Withdrawal request was not confirmed. Check your request history.'));
       }
     } catch (_) {
-      if (mounted) CommonFunction.toastMessage('Submission status is uncertain. Check request history before retrying.');
+      if (mounted) CommonFunction.toastMessage(_t('plus_withdrawal_uncertain', 'Submission status is uncertain. Check request history before retrying.'));
     } finally {
       if (mounted) {
         setState(() => _submittingWithdrawal = false);
@@ -509,7 +509,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
 
   void _openRequestDialog() {
     if (_submittingWithdrawal || !_balanceVerified || !_historyVerified) {
-      CommonFunction.toastMessage('Refresh and verify your balance and request history first.');
+      CommonFunction.toastMessage(_t('plus_withdrawal_refresh_verify', 'Refresh and verify your balance and request history first.'));
       return;
     }
     _amountController.clear();
@@ -748,7 +748,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
               onPressed: _submittingWithdrawal ? null : (_hasPayoutAccount ? _openRequestDialog : _showNoPayoutAccountPrompt),
               tooltip: _hasPayoutAccount
                   ? _t(AppString.withdrawal_request, 'Request Withdrawal')
-                  : 'Add payout account first',
+                  : _t('plus_payout_add_first', 'Add payout account first'),
             ),
           ],
         ),
@@ -764,8 +764,8 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 }
                 if (snapshot.connectionState == ConnectionState.done && (snapshot.hasError || snapshot.data?.success != true || snapshot.data?.data == null)) {
                   return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
-                    _buildBalanceCard(), const Text('Withdrawal history unavailable.'),
-                    TextButton(onPressed: _loadWithdrawals, child: const Text('Retry')),
+                    _buildBalanceCard(), Text(_t('plus_withdrawal_history_unavailable', 'Withdrawal history unavailable.')),
+                    TextButton(onPressed: _loadWithdrawals, child: Text(_t('plus_finance_retry', 'Retry'))),
                   ]);
                 }
                 final data = snapshot.data?.data ?? [];
@@ -788,7 +788,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                         icon: Icon(_hasPayoutAccount ? Icons.add_rounded : Icons.lock_outline_rounded, size: 22),
                         label: Text(_hasPayoutAccount
                             ? _t(AppString.withdrawal_request, 'Request Withdrawal')
-                            : 'Add payout account first'),
+                            : _t('plus_payout_add_first', 'Add payout account first')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _hasPayoutAccount ? loginButton : passwordVisibility,
                           foregroundColor: colorWhite,
@@ -887,7 +887,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           label: Text(
             _hasPayoutAccount
                 ? _t(AppString.withdrawal_request, 'Request Withdrawal')
-                : 'Add payout account first',
+                : _t('plus_payout_add_first', 'Add payout account first'),
             style: TextStyle(color: colorWhite, fontWeight: FontWeight.w600),
           ),
         ),
