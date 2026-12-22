@@ -395,5 +395,8 @@
   "plus_error_account_closure": "Care360 Plus account closure was not completed. Contact Care360 support for help.",
   "plus_account_request_completed": "Your account request was completed.",
   "plus_error_image_upload": "The image could not be uploaded. Check your connection and try again.",
-  "plus_error_payment_unconfirmed": "Payment status could not be confirmed. Check your payment history before retrying."
+  "plus_error_payment_unconfirmed": "Payment status could not be confirmed. Check your payment history before retrying.",
+  "plus_account_deletion_request": "Request account deletion",
+  "plus_account_deletion_request_detail": "Open the official Care360 request page. Staff verify account ownership and review applicable retention requirements. Opening this page does not submit a request or delete your account.",
+  "plus_account_deletion_link_error": "Could not open the request page. Visit this address in your browser:"
 }

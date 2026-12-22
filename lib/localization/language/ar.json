@@ -396,5 +396,8 @@
   "plus_error_account_closure": "لم يتم إغلاق حساب Care360 Plus. تواصل مع دعم Care360 للمساعدة.",
   "plus_account_request_completed": "تم إتمام طلب حسابك.",
   "plus_error_image_upload": "تعذّر رفع الصورة. تحقق من اتصالك وأعد المحاولة.",
-  "plus_error_payment_unconfirmed": "تعذّر تأكيد حالة الدفع. تحقق من سجل مدفوعاتك قبل إعادة المحاولة."
+  "plus_error_payment_unconfirmed": "تعذّر تأكيد حالة الدفع. تحقق من سجل مدفوعاتك قبل إعادة المحاولة.",
+  "plus_account_deletion_request": "طلب حذف الحساب",
+  "plus_account_deletion_request_detail": "افتح صفحة الطلبات الرسمية لدى Care360. يتحقق الموظفون من ملكية الحساب ويراجعون متطلبات الاحتفاظ بالسجلات المعمول بها. فتح هذه الصفحة لا يرسل طلبًا ولا يحذف حسابك.",
+  "plus_account_deletion_link_error": "تعذّر فتح صفحة الطلب. انتقل إلى هذا العنوان في متصفحك:"
 }

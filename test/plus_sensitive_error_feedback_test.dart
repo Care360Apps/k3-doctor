@@ -74,7 +74,8 @@ void main() {
       expect(source, isNot(contains('OneSignal.Debug.setLogLevel(OSLogLevel.info)')), reason: file.path);
     }
     final settings = File('lib/screens/setting/Setting.dart').readAsStringSync();
-    expect(settings, contains('plus_error_account_closure'));
+    expect(settings, contains('ProfessionalAccountClosureRequestTile'));
+    expect(settings, isNot(contains('deleteAccountRequest()')));
     expect(settings, isNot(contains('Fluttertoast.showToast(msg: e.toString())')));
   });
 }
