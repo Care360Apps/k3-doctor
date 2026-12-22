@@ -2410,10 +2410,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
             SharedPreferenceHelper.setString(Preferences.payPal_production_key, response.data!.paypalProducationKey!);
           }
 
-          if (response.data!.paypalSandboxKey != null) {
-            SharedPreferenceHelper.setString(Preferences.payPal_sandbox_key, response.data!.paypalSandboxKey!);
-          }
-
           if (response.data!.paypalClientId != null) {
             SharedPreferenceHelper.setString(Preferences.paypal_client_key, response.data!.paypalClientId!);
           }
