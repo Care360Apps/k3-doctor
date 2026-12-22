@@ -395,5 +395,8 @@
   "plus_error_account_closure": "Emechaghị mmechi akaụntụ Care360 Plus. Kpọtụrụ nkwado Care360 maka enyemaka.",
   "plus_account_request_completed": "Emechala arịrịọ akaụntụ gị.",
   "plus_error_image_upload": "Enweghị ike ibunye foto ahụ. Lelee njikọ gị ma nwaa ọzọ.",
-  "plus_error_payment_unconfirmed": "Enweghị ike ikwenye ọnọdụ ịkwụ ụgwọ ahụ. Lelee akụkọ ịkwụ ụgwọ gị tupu ị nwaa ọzọ."
+  "plus_error_payment_unconfirmed": "Enweghị ike ikwenye ọnọdụ ịkwụ ụgwọ ahụ. Lelee akụkọ ịkwụ ụgwọ gị tupu ị nwaa ọzọ.",
+  "plus_account_deletion_request": "Rịọ ka ehichapụ akaụntụ",
+  "plus_account_deletion_request_detail": "Mepee ihu akwụkwọ arịrịọ Care360 kwadoro. Ndị ọrụ ga-enyocha ma akaụntụ ahụ ọ bụ nke gị ma lelee ihe achọrọ gbasara idobe ndekọ. Imepe ihu akwụkwọ a anaghị ezipụ arịrịọ ma ọ bụ hichapụ akaụntụ gị.",
+  "plus_account_deletion_link_error": "Enweghị ike imepe ihu akwụkwọ arịrịọ. Gaa na adreesị a na ihe nchọgharị gị:"
 }

@@ -395,5 +395,8 @@
   "plus_error_account_closure": "A kò parí pípa àkọọ́lẹ̀ Care360 Plus. Kàn sí ìrànlọ́wọ́ Care360 fún àtìlẹ́yìn.",
   "plus_account_request_completed": "A ti parí ìbéèrè àkọọ́lẹ̀ rẹ.",
   "plus_error_image_upload": "A kò lè gbé àwòrán náà wọlé. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o tún gbìyànjú.",
-  "plus_error_payment_unconfirmed": "A kò lè fìdí ipò ìsanwó múlẹ̀. Ṣàyẹ̀wò ìtàn ìsanwó rẹ kí o tó tún gbìyànjú."
+  "plus_error_payment_unconfirmed": "A kò lè fìdí ipò ìsanwó múlẹ̀. Ṣàyẹ̀wò ìtàn ìsanwó rẹ kí o tó tún gbìyànjú.",
+  "plus_account_deletion_request": "Béèrè pípa àkọọ́lẹ̀ rẹ́",
+  "plus_account_deletion_request_detail": "Ṣí ojú ìwé ìbéèrè Care360 tí ilé-iṣẹ́ fọwọ́ sí. Àwọn òṣìṣẹ́ yóò jẹ́rìí sí ẹni tó ni àkọọ́lẹ̀ náà, wọ́n á sì ṣàyẹ̀wò àwọn ìlànà ìpamọ́ àkọsílẹ̀ tó kan án. Ṣíṣí ojú ìwé yìí kò fi ìbéèrè ránṣẹ́, kò sì pa àkọọ́lẹ̀ rẹ́.",
+  "plus_account_deletion_link_error": "A kò lè ṣí ojú ìwé ìbéèrè náà. Lọ sí àdírẹ́sì yìí nínú aṣàwákiri rẹ:"
 }

@@ -395,5 +395,8 @@
   "plus_error_account_closure": "La fermeture du compte Care360 Plus n’a pas été effectuée. Contactez l’assistance Care360 pour obtenir de l’aide.",
   "plus_account_request_completed": "Votre demande concernant votre compte a été traitée.",
   "plus_error_image_upload": "Impossible d’envoyer l’image. Vérifiez votre connexion et réessayez.",
-  "plus_error_payment_unconfirmed": "Impossible de confirmer l’état du paiement. Consultez l’historique de vos paiements avant de réessayer."
+  "plus_error_payment_unconfirmed": "Impossible de confirmer l’état du paiement. Consultez l’historique de vos paiements avant de réessayer.",
+  "plus_account_deletion_request": "Demander la suppression du compte",
+  "plus_account_deletion_request_detail": "Ouvrez la page officielle de demande Care360. Le personnel vérifiera que le compte vous appartient et examinera les obligations de conservation applicables. Ouvrir cette page n’envoie aucune demande et ne supprime pas votre compte.",
+  "plus_account_deletion_link_error": "Impossible d’ouvrir la page de demande. Consultez cette adresse dans votre navigateur :"
 }

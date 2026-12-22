@@ -7,7 +7,6 @@ import 'package:doctro/screens/setting/changeLanguage.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../model/UpdateProfile.dart';
-import '../../model/account_delete_model.dart';
 import '../../model/doctor_profile.dart';
 import '../../retrofit/api_header.dart';
 import '../../retrofit/base_model.dart';
@@ -15,7 +14,7 @@ import '../../retrofit/network_api.dart';
 import '../../retrofit/server_error.dart';
 import 'ChangePassword.dart';
 import 'professional_availability.dart';
-import '../auth/SignIn.dart';
+import 'professional_account_closure_request.dart';
 import '../subscription/SubscriptionHistory.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -27,7 +26,6 @@ class _SettingScreenState extends State<SettingScreen> {
   bool isCallEnable = false;
   bool _callSettingKnown = false;
   bool _callSettingBusy = false;
-  bool _deleteAccountLoading = false;
 
   @override
   void initState() {
@@ -226,11 +224,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     ),
                   ],
                   SizedBox(height: 12),
-                  buildSettingTile(
-                    title: getTranslated(context, AppString.delete_account).toString(),
-                    onTap: () => _showDeleteAccountDialog(context),
-                    icon: Icons.delete_outline_rounded,
-                  ),
+                  const ProfessionalAccountClosureRequestTile(),
                 ],
               ),
             ),
@@ -238,140 +232,8 @@ class _SettingScreenState extends State<SettingScreen> {
         ),
       ),
     ),
-        if (_deleteAccountLoading)
-          Positioned.fill(
-            child: Container(
-              color: black.withOpacity(0.3),
-              child: Center(
-                child: CircularProgressIndicator(color: colorWhite),
-              ),
-            ),
-          ),
       ],
     );
-  }
-
-  void _showDeleteAccountDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: EdgeInsets.symmetric(horizontal: 24),
-        child: Container(
-          padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: colorWhite,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: black.withOpacity(0.12),
-                blurRadius: 24,
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: red.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.person_off_rounded, size: 40, color: red),
-              ),
-              SizedBox(height: 20),
-              Text(
-                getTranslated(context, AppString.delete_account_question).toString(),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: hintColor,
-                ),
-              ),
-              SizedBox(height: 10),
-              Text(
-                getTranslated(context, AppString.you_will_lose_all_the_data_and_wont_be_able_to_log_back_in).toString(),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.4,
-                  color: passwordVisibility,
-                ),
-              ),
-              SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(color: passwordVisibility),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text(
-                        getTranslated(context, AppString.no).toString(),
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: hintColor),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        _callDeleteAccount();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        backgroundColor: red,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text(
-                        getTranslated(context, AppString.yes).toString(),
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colorWhite),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _logoutUser() async {
-    await SharedPreferenceHelper.clearPrefSecurely();
-    if (!mounted) return;
-    if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (BuildContext context) => SignIn()),
-      ModalRoute.withName('SignIn'),
-    );
-  }
-
-  Future<void> _callDeleteAccount() async {
-    setState(() => _deleteAccountLoading = true);
-    try {
-      final response = await RestClient(RetroApi().dioData()).deleteAccountRequest();
-      if (response.success == true) {
-        if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_account_request_completed', 'Your account request was completed.'));
-        await _logoutUser();
-      } else {
-        if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_error_account_closure', 'Care360 Plus account closure was not completed. Contact Care360 support for help.'));
-      }
-    } catch (_) {
-      if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_error_account_closure', 'Care360 Plus account closure was not completed. Contact Care360 support for help.'));
-    }
-    if (mounted) setState(() => _deleteAccountLoading = false);
   }
 
   Future<BaseModel<DoctorProfile>> doctorProfile() async {

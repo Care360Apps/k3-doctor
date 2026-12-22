@@ -395,5 +395,8 @@
   "plus_error_account_closure": "Ba a kammala rufe asusun Care360 Plus ba. Tuntuɓi tallafin Care360 don taimako.",
   "plus_account_request_completed": "An kammala buƙatar asusunka.",
   "plus_error_image_upload": "Ba a iya loda hoton ba. Duba haɗin intanet ɗinka ka sake gwadawa.",
-  "plus_error_payment_unconfirmed": "Ba a iya tabbatar da matsayin biyan kuɗin ba. Duba tarihin biyan kuɗinka kafin sake gwadawa."
+  "plus_error_payment_unconfirmed": "Ba a iya tabbatar da matsayin biyan kuɗin ba. Duba tarihin biyan kuɗinka kafin sake gwadawa.",
+  "plus_account_deletion_request": "Nemi share asusu",
+  "plus_account_deletion_request_detail": "Buɗe shafin buƙatun Care360 na hukuma. Ma’aikata za su tabbatar da mallakar asusu su duba ƙa’idojin adana bayanai da suka shafi buƙatarka. Buɗe shafin ba ya miƙa buƙata ko share asusunka.",
+  "plus_account_deletion_link_error": "Ba a iya buɗe shafin buƙatar ba. Buɗe wannan adireshin a burauzarka:"
 }
