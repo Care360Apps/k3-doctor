@@ -379,5 +379,21 @@
   "plus_withdrawal_submitted_notice": "An miƙa buƙatar cire kuɗi. Wannan ba yana nufin an biya kuɗin ba.",
   "plus_withdrawal_not_confirmed": "Ba a tabbatar da buƙatar cire kuɗin ba. Duba tarihin buƙatunka.",
   "plus_withdrawal_uncertain": "Ba a tabbatar da matsayin miƙa buƙatar ba. Duba tarihin buƙatunka kafin ka sake gwadawa.",
-  "plus_withdrawal_refresh_verify": "Da farko ka sake loda bayanai, ka tabbatar da kuɗin da kake da shi da tarihin buƙatunka."
+  "plus_withdrawal_refresh_verify": "Da farko ka sake loda bayanai, ka tabbatar da kuɗin da kake da shi da tarihin buƙatunka.",
+  "plus_error_generic": "Ba a iya kammala buƙatar ba. Duba matsayinta kafin sake gwadawa.",
+  "plus_error_connection": "Haɗin intanet ya gaza. Duba haɗin intanet ɗinka.",
+  "plus_error_timeout": "Lokacin haɗin ya ƙare. Duba matsayin buƙatar kafin sake gwadawa.",
+  "plus_error_cancelled": "An soke buƙatar.",
+  "plus_error_secure_connection": "Ba a iya kafa amintaccen haɗi ba.",
+  "plus_error_access": "Ba a amince da damar shiga ba. Da fatan za ka sake shiga.",
+  "plus_error_forbidden": "Ba ka da izinin kammala wannan buƙata.",
+  "plus_error_not_found": "Ba a sami bayanan da aka nema ba.",
+  "plus_error_validation": "Da fatan za ka sake duba bayanan da ka shigar.",
+  "plus_error_conflict": "Ba a iya kammala buƙatar ba. Sake loda bayanai ka duba matsayin yanzu.",
+  "plus_error_rate_limit": "An yi yunƙuri da yawa. Da fatan za ka jira kafin sake gwadawa.",
+  "plus_error_unavailable": "Ba a samun sabis ɗin a yanzu. Duba matsayin buƙatar kafin sake gwadawa.",
+  "plus_error_account_closure": "Ba a kammala rufe asusun Care360 Plus ba. Tuntuɓi tallafin Care360 don taimako.",
+  "plus_account_request_completed": "An kammala buƙatar asusunka.",
+  "plus_error_image_upload": "Ba a iya loda hoton ba. Duba haɗin intanet ɗinka ka sake gwadawa.",
+  "plus_error_payment_unconfirmed": "Ba a iya tabbatar da matsayin biyan kuɗin ba. Duba tarihin biyan kuɗinka kafin sake gwadawa."
 }

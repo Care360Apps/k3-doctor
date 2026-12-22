@@ -379,5 +379,21 @@
   "plus_nearby_availability": "Ìtọju ìlera tó sún mọ́ni tí ó wà",
   "plus_training_and_cpd": "Ìdánilẹ́kọ̀ọ́ àti ìdàgbàsókè iṣẹ́ amọ̀jù títẹ̀síwájú, ètò àwọn òṣìṣẹ́ àti àjọ",
   "plus_explore_courses": "Ṣàwárí àwọn ẹ̀kọ́ CNU àti SpeakOut",
-  "plus_course_catalogue": "Àtòjọ àwọn ẹ̀kọ́ CNU àti SpeakOut"
+  "plus_course_catalogue": "Àtòjọ àwọn ẹ̀kọ́ CNU àti SpeakOut",
+  "plus_error_generic": "A kò lè parí ìbéèrè náà. Ṣàyẹ̀wò ipò rẹ̀ kí o tó tún gbìyànjú.",
+  "plus_error_connection": "Ìsopọ̀ kùnà. Ṣàyẹ̀wò ìsopọ̀ Íńtánẹ́ẹ̀tì rẹ.",
+  "plus_error_timeout": "Àkókò ìsopọ̀ ti parí. Ṣàyẹ̀wò ipò ìbéèrè kí o tó tún gbìyànjú.",
+  "plus_error_cancelled": "A fagilé ìbéèrè náà.",
+  "plus_error_secure_connection": "A kò lè dá ìsopọ̀ tó ní ààbò sílẹ̀.",
+  "plus_error_access": "A kò gba ìwọlé náà. Jọ̀wọ́ tún wọlé.",
+  "plus_error_forbidden": "O kò ní àṣẹ láti parí ìbéèrè yìí.",
+  "plus_error_not_found": "A kò rí àlàyé tí a béèrè.",
+  "plus_error_validation": "Jọ̀wọ́ ṣàyẹ̀wò àlàyé tí o tẹ̀.",
+  "plus_error_conflict": "A kò lè parí ìbéèrè náà. Tún ìsọfúnni ṣe kí o sì ṣàyẹ̀wò ipò tó wà.",
+  "plus_error_rate_limit": "Ìgbìyànjú pọ̀ ju. Jọ̀wọ́ dúró kí o tó tún gbìyànjú.",
+  "plus_error_unavailable": "Iṣẹ́ náà kò sí fún ìgbà díẹ̀. Ṣàyẹ̀wò ipò ìbéèrè kí o tó tún gbìyànjú.",
+  "plus_error_account_closure": "A kò parí pípa àkọọ́lẹ̀ Care360 Plus. Kàn sí ìrànlọ́wọ́ Care360 fún àtìlẹ́yìn.",
+  "plus_account_request_completed": "A ti parí ìbéèrè àkọọ́lẹ̀ rẹ.",
+  "plus_error_image_upload": "A kò lè gbé àwòrán náà wọlé. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o tún gbìyànjú.",
+  "plus_error_payment_unconfirmed": "A kò lè fìdí ipò ìsanwó múlẹ̀. Ṣàyẹ̀wò ìtàn ìsanwó rẹ kí o tó tún gbìyànjú."
 }

@@ -51,7 +51,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       User? user = firebaseAuth.currentUser;
       if (kDebugMode) {
-        print('ensureFirebaseUser: currentUser=${user?.uid}');
+        print('Firebase session checked.');
       }
 
       // Only Firebase's persisted authenticated session is trusted. A user
@@ -69,9 +69,9 @@ class AuthProvider extends ChangeNotifier {
       _ensureFirestoreUserDoc(user.uid);
 
       return true;
-    } catch (e) {
+    } catch (_) {
       if (kDebugMode) {
-        print('ensureFirebaseUser FAILED: $e');
+        print('Firebase session check failed.');
       }
       return false;
     }
@@ -93,9 +93,9 @@ class AuthProvider extends ChangeNotifier {
       FirestoreConstants.photoUrl: photoUrl == 'N_A' ? '' : photoUrl,
       FirestoreConstants.userType: userType,
       FirestoreConstants.doctorId: doctorId == 'N_A' ? '' : doctorId,
-    }, SetOptions(merge: true)).catchError((e) {
+    }, SetOptions(merge: true)).catchError((_) {
       if (kDebugMode) {
-        print('_ensureFirestoreUserDoc failed (non-fatal): $e');
+        print('Firestore profile sync failed (non-fatal).');
       }
     });
   }
@@ -158,9 +158,9 @@ class AuthProvider extends ChangeNotifier {
       _status = Status.authenticated;
       notifyListeners();
       return true;
-    } catch (e) {
+    } catch (_) {
       if (kDebugMode) {
-        print('signInWithCustomToken failed: $e');
+        print('Firebase sign-in failed.');
       }
       _status = Status.authenticateError;
       notifyListeners();

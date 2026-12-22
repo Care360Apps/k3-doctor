@@ -182,8 +182,7 @@ class _ViewAllAppointmentState extends State<ViewAllNotification> {
       setState(() {
         patientNotification.addAll(response.data!);
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

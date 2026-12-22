@@ -379,5 +379,21 @@
   "plus_nearby_availability": "Nlekọta ahụike dị nso nke dị",
   "plus_training_and_cpd": "Ọzụzụ na mmepe ọkachamara na-aga n'ihu, atụmatụ ndị ọrụ na òtù",
   "plus_explore_courses": "Chọpụta ọmụmụ CNU na SpeakOut",
-  "plus_course_catalogue": "Ndepụta ọmụmụ CNU na SpeakOut"
+  "plus_course_catalogue": "Ndepụta ọmụmụ CNU na SpeakOut",
+  "plus_error_generic": "Enweghị ike imecha arịrịọ ahụ. Lelee ọnọdụ ya tupu ị nwaa ọzọ.",
+  "plus_error_connection": "Njikọ ahụ dara. Lelee njikọ ịntanetị gị.",
+  "plus_error_timeout": "Oge njikọ agwụla. Lelee ọnọdụ arịrịọ tupu ị nwaa ọzọ.",
+  "plus_error_cancelled": "Akagbuola arịrịọ ahụ.",
+  "plus_error_secure_connection": "Enweghị ike ịmepụta njikọ dị nchebe.",
+  "plus_error_access": "Anabataghị ohere ahụ. Biko banye ọzọ.",
+  "plus_error_forbidden": "Ị nweghị ikike imecha arịrịọ a.",
+  "plus_error_not_found": "Ahụghị ozi a rịọrọ.",
+  "plus_error_validation": "Biko nyochaa ozi ị tinyere.",
+  "plus_error_conflict": "Enweghị ike imecha arịrịọ ahụ. Weghachite ozi ma lelee ọnọdụ ugbu a.",
+  "plus_error_rate_limit": "Mgbalị akarịala. Biko chere tupu ị nwaa ọzọ.",
+  "plus_error_unavailable": "Ọrụ ahụ adịghị ugbu a. Lelee ọnọdụ arịrịọ tupu ị nwaa ọzọ.",
+  "plus_error_account_closure": "Emechaghị mmechi akaụntụ Care360 Plus. Kpọtụrụ nkwado Care360 maka enyemaka.",
+  "plus_account_request_completed": "Emechala arịrịọ akaụntụ gị.",
+  "plus_error_image_upload": "Enweghị ike ibunye foto ahụ. Lelee njikọ gị ma nwaa ọzọ.",
+  "plus_error_payment_unconfirmed": "Enweghị ike ikwenye ọnọdụ ịkwụ ụgwọ ahụ. Lelee akụkọ ịkwụ ụgwọ gị tupu ị nwaa ọzọ."
 }

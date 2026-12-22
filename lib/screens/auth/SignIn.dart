@@ -592,19 +592,18 @@ class _SignInState extends State<SignIn> {
           getOneSingleToken(SharedPreferenceHelper.getString(Preferences.doctorAppId));
         }
       }
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
   }
 
   getOneSingleToken(appId) async {
-    OneSignal.Debug.setLogLevel(OSLogLevel.info);
+    OneSignal.Debug.setLogLevel(OSLogLevel.none);
 
     OneSignal.initialize(appId);
     if (kDebugMode) {
-      print("OneSignal App ID: " + appId);
+      print("OneSignal initialized.");
     }
     OneSignal.Notifications.addPermissionObserver((state) {
       print("Has permission " + state.toString());
@@ -618,7 +617,7 @@ class _SignInState extends State<SignIn> {
         : null;
     Platform.isAndroid ? OneSignal.Notifications.requestPermission(true) : null;
     if (kDebugMode) {
-      print("OneSignal ID : ${OneSignal.User.pushSubscription.id}");
+      print("OneSignal subscription checked.");
     }
     OneSignal.Debug.setAlertLevel(OSLogLevel.none);
 

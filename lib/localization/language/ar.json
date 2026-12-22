@@ -380,5 +380,21 @@
   "plus_courses_no_matches": "لا توجد دورات تطابق عوامل التصفية هذه.",
   "plus_courses_details": "تفاصيل الدورة",
   "plus_courses_loading": "جارٍ تحميل الدورات",
-  "plus_courses_load_error": "تعذّر تحميل الدورات. تحقق من اتصالك وسجّل الدخول مجددًا إذا انتهت جلستك."
+  "plus_courses_load_error": "تعذّر تحميل الدورات. تحقق من اتصالك وسجّل الدخول مجددًا إذا انتهت جلستك.",
+  "plus_error_generic": "تعذّر إتمام الطلب. تحقق من حالته قبل إعادة المحاولة.",
+  "plus_error_connection": "فشل الاتصال. تحقق من اتصالك بالإنترنت.",
+  "plus_error_timeout": "انتهت مهلة الاتصال. تحقق من حالة الطلب قبل إعادة المحاولة.",
+  "plus_error_cancelled": "أُلغي الطلب.",
+  "plus_error_secure_connection": "تعذّر إنشاء اتصال آمن.",
+  "plus_error_access": "لم يُقبل الوصول. يرجى تسجيل الدخول مجددًا.",
+  "plus_error_forbidden": "ليس لديك إذن بإتمام هذا الطلب.",
+  "plus_error_not_found": "لم يُعثر على المعلومات المطلوبة.",
+  "plus_error_validation": "يرجى مراجعة المعلومات التي أدخلتها.",
+  "plus_error_conflict": "تعذّر إتمام الطلب. حدّث المعلومات وتحقق من الحالة الحالية.",
+  "plus_error_rate_limit": "محاولات كثيرة جدًا. يرجى الانتظار قبل إعادة المحاولة.",
+  "plus_error_unavailable": "الخدمة غير متاحة مؤقتًا. تحقق من حالة الطلب قبل إعادة المحاولة.",
+  "plus_error_account_closure": "لم يتم إغلاق حساب Care360 Plus. تواصل مع دعم Care360 للمساعدة.",
+  "plus_account_request_completed": "تم إتمام طلب حسابك.",
+  "plus_error_image_upload": "تعذّر رفع الصورة. تحقق من اتصالك وأعد المحاولة.",
+  "plus_error_payment_unconfirmed": "تعذّر تأكيد حالة الدفع. تحقق من سجل مدفوعاتك قبل إعادة المحاولة."
 }

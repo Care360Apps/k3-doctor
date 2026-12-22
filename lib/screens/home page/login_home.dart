@@ -2075,8 +2075,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           upcomingAppointments.addAll(response.data!.upcoming!);
         }
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -2094,8 +2093,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           }
         });
       }
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
     }
   }
 
@@ -2227,8 +2225,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           );
         }
       });
-    } catch (error) {
-      print(error);
+    } catch (_) {
+      // Notification callback failures must not log payload data.
     }
   }
 
@@ -2435,8 +2433,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           }
         }
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

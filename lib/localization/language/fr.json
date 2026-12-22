@@ -379,5 +379,21 @@
   "view_more": "Voir plus...",
   "view_pdf_button": "Afficher le PDF",
   "withdrawal_available_balance": "Solde disponible",
-  "withdrawal_minimum_amount": "Montant minimum du retrait"
+  "withdrawal_minimum_amount": "Montant minimum du retrait",
+  "plus_error_generic": "Impossible de terminer la demande. Vérifiez son état avant de réessayer.",
+  "plus_error_connection": "Échec de la connexion. Vérifiez votre connexion Internet.",
+  "plus_error_timeout": "Délai de connexion dépassé. Vérifiez l’état de la demande avant de réessayer.",
+  "plus_error_cancelled": "La demande a été annulée.",
+  "plus_error_secure_connection": "Impossible d’établir une connexion sécurisée.",
+  "plus_error_access": "Accès refusé. Veuillez vous reconnecter.",
+  "plus_error_forbidden": "Vous n’avez pas l’autorisation de terminer cette demande.",
+  "plus_error_not_found": "Les informations demandées sont introuvables.",
+  "plus_error_validation": "Veuillez vérifier les informations que vous avez saisies.",
+  "plus_error_conflict": "Impossible de terminer la demande. Actualisez et vérifiez l’état actuel.",
+  "plus_error_rate_limit": "Trop de tentatives. Veuillez patienter avant de réessayer.",
+  "plus_error_unavailable": "Le service est temporairement indisponible. Vérifiez l’état de la demande avant de réessayer.",
+  "plus_error_account_closure": "La fermeture du compte Care360 Plus n’a pas été effectuée. Contactez l’assistance Care360 pour obtenir de l’aide.",
+  "plus_account_request_completed": "Votre demande concernant votre compte a été traitée.",
+  "plus_error_image_upload": "Impossible d’envoyer l’image. Vérifiez votre connexion et réessayez.",
+  "plus_error_payment_unconfirmed": "Impossible de confirmer l’état du paiement. Consultez l’historique de vos paiements avant de réessayer."
 }
