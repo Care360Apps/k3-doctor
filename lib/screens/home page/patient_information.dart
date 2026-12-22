@@ -1641,8 +1641,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           gravity: ToastGravity.BOTTOM,
         );
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1661,8 +1660,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           medicineReq.add(response.data![i].name.toString());
         }
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -1706,8 +1704,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         policyNumber = data?.policyNumber ?? "";
         hideButton = normalizedStatus == 'pending';
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

@@ -114,7 +114,7 @@ class ChatPageState extends State<ChatPage> {
         : '${widget.peerId}-$currentUserId';
 
     if (kDebugMode) {
-      print('ChatPage readLocal -> currentUserId=$currentUserId, peerId=${widget.peerId}, groupChatId=$newGroupId');
+      print('Chat session initialized.');
     }
 
     if (mounted) {
@@ -676,9 +676,9 @@ class ChatPageState extends State<ChatPage> {
         setState(() => isLoading = false);
         onSendMessage(url, TypeMessage.image);
       }
-    } on FirebaseException catch (e) {
+    } on FirebaseException {
       if (mounted) setState(() => isLoading = false);
-      Fluttertoast.showToast(msg: e.message ?? e.toString());
+      if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_error_image_upload', 'The image could not be uploaded. Check your connection and try again.'));
     }
   }
 }

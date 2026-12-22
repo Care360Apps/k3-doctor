@@ -1,82 +1,64 @@
 import 'package:doctro/constant/common_function.dart';
+import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/main.dart' show navigatorKey;
 import 'package:dio/dio.dart' hide Headers;
 
 class ServerError implements Exception {
-  int? _errorCode;
-  String _errorMessage = "";
+  final int? _errorCode;
+  final String _errorMessage;
 
-  ServerError.withError({error}) {
+  ServerError.withError({Object? error})
+      : _errorCode = error is DioException ? error.response?.statusCode : null,
+        _errorMessage = _message(error) {
+    CommonFunction.toastMessage(_errorMessage);
+  }
+
+  int? getErrorCode() => _errorCode;
+  String getErrorMessage() => _errorMessage;
+
+  static String _message(Object? error) {
+    final message = describe(error);
+    return localizedOr(navigatorKey.currentContext, message.key, message.fallback);
+  }
+
+  /// A safe UI message depends only on the transport/status; response bodies,
+  /// request URLs, headers and exception text may contain private information.
+  static ({String key, String fallback}) describe(Object? error) {
     if (error is DioException) {
-      _handleError(error);
-    } else {
-      // Fallback for non-Dio errors so app does not crash.
-      CommonFunction.toastMessage(error.toString());
-    }
-  }
-
-  getErrorCode() {
-    return _errorCode;
-  }
-
-  getErrorMessage() {
-    return _errorMessage;
-  }
-
-  _handleError(DioException error) {
-    if (error.response?.statusCode == 401 && error.response?.data['msg'] != null) {
-      return CommonFunction.toastMessage('${error.response!.data['msg'].toString()}');
-    } else if (error.response?.data['error'] != null) {
-      return CommonFunction.toastMessage('${error.response!.data['error']}');
-    } else if (error.type == DioExceptionType.badResponse) {
-      if (error.response?.data['msg'] != null) {
-        print(error.response!.data['msg'].toString());
-        return CommonFunction.toastMessage('${error.response!.data['msg'].toString()}');
-      } else if (error.response?.data['message'] != null) {
-        print(error.response!.data['message'].toString());
-        return CommonFunction.toastMessage('${error.response!.data['message'].toString()}');
+      switch (error.type) {
+        case DioExceptionType.cancel:
+          return (key: 'plus_error_cancelled', fallback: 'Request was cancelled.');
+        case DioExceptionType.connectionError:
+          return (key: 'plus_error_connection', fallback: 'Connection failed. Check your internet connection.');
+        case DioExceptionType.connectionTimeout:
+        case DioExceptionType.sendTimeout:
+        case DioExceptionType.receiveTimeout:
+          return (key: 'plus_error_timeout', fallback: 'The connection timed out. Check the request status before retrying.');
+        case DioExceptionType.badCertificate:
+          return (key: 'plus_error_secure_connection', fallback: 'Could not establish a secure connection.');
+        default:
+          final code = error.response?.statusCode;
+          switch (code) {
+            case 401:
+              return (key: 'plus_error_access', fallback: 'Access was not accepted. Please sign in again.');
+            case 403:
+              return (key: 'plus_error_forbidden', fallback: 'You do not have permission to complete this request.');
+            case 404:
+              return (key: 'plus_error_not_found', fallback: 'The requested information was not found.');
+            case 400:
+            case 422:
+              return (key: 'plus_error_validation', fallback: 'Please review the information you entered.');
+            case 409:
+              return (key: 'plus_error_conflict', fallback: 'The request could not be completed. Refresh and check the current status.');
+            case 429:
+              return (key: 'plus_error_rate_limit', fallback: 'Too many attempts. Please wait before trying again.');
+            default:
+              if (code != null && code >= 500) {
+                return (key: 'plus_error_unavailable', fallback: 'The service is temporarily unavailable. Check the request status before retrying.');
+              }
+          }
       }
-    } else if (error.type == DioExceptionType.unknown) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('${error.response!.data['msg'].toString()}');
-    } else if (error.type == DioExceptionType.cancel) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('Request was cancelled');
-    } else if (error.type == DioExceptionType.connectionError) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('Connection failed. Please check internet connection');
-    } else if (error.type == DioExceptionType.connectionTimeout) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('Connection timeout');
-    } else if (error.type == DioExceptionType.badCertificate) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('${error.response!.data['msg']}');
-    } else if (error.type == DioExceptionType.receiveTimeout) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('Receive timeout in connection');
-    } else if (error.type == DioExceptionType.sendTimeout) {
-      print(error.response!.data['msg'].toString());
-      return CommonFunction.toastMessage('Receive timeout in send request');
-    } else if (error.response?.data['errors']?['name'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['name'][0]);
-    } else if (error.response?.data['errors']?['phone'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['phone'][0]);
-    } else if (error.response?.data['errors']?['phone_code'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['phone_code'][0]);
-    } else if (error.response?.data['errors']?['password'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['password'][0]);
-    } else if (error.response?.data['errors']?['email'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['email'][0]);
-    } else if (error.response?.data['errors']?['description'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['description'][0]);
-    } else if (error.response?.data['errors']?['old_password'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['old_password'][0]);
-    } else if (error.response?.data['errors']?['password'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['password'][0]);
-    } else if (error.response?.data['errors']?['password_confirmation'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['password_confirmation'][0]);
-    } else if (error.response?.data['errors']?['password_confirmation'] != null) {
-      return CommonFunction.toastMessage(error.response!.data['errors']['password_confirmation'][0]);
     }
-    return _errorMessage;
+    return (key: 'plus_error_generic', fallback: 'The request could not be completed. Check its status before trying again.');
   }
 }

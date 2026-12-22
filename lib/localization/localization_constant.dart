@@ -7,6 +7,13 @@ String? getTranslated(BuildContext context, String key) {
   return LanguageLocalization.of(context)?.getTranslateValue(key) ?? key;
 }
 
+/// Resolve an app-owned label without exposing a missing catalogue key.
+String localizedOr(BuildContext? context, String key, String fallback) {
+  if (context == null) return fallback;
+  final value = getTranslated(context, key);
+  return value == null || value == key || value.trim().isEmpty ? fallback : value;
+}
+
 const String ENGLISH = "en";
 const String HAUSA = "ha";
 const String IGBO = "ig";

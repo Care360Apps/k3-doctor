@@ -277,9 +277,8 @@ class _VideoCallState extends State<VideoCall> {
 
     try {
       await engine.leaveChannel();
-    } catch (e, st) {
-      // If Agora is already leaving/destroyed, ignore.
-      debugPrint('Agora leaveChannel error: $e\n$st');
+    } catch (_) {
+      // If Agora is already leaving/destroyed, ignore without logging call data.
     }
   }
 
@@ -296,8 +295,8 @@ class _VideoCallState extends State<VideoCall> {
 
     try {
       await engine.release();
-    } catch (e, st) {
-      debugPrint('Agora release error: $e\n$st');
+    } catch (_) {
+      // Avoid logging call details from SDK exceptions.
     }
   }
 

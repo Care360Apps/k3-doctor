@@ -116,8 +116,7 @@ class _StripeState extends State<Stripe> {
           msg: getTranslated(context, AppString.payment_success).toString(),
         );
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

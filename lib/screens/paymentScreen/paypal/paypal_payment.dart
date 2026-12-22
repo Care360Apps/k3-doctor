@@ -1,5 +1,7 @@
 import 'dart:core';
 import 'package:flutter/material.dart';
+import 'package:doctro/localization/localization_constant.dart';
+import 'package:doctro/constant/common_function.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'paypal_services.dart';
 
@@ -47,10 +49,11 @@ class PaypalPaymentState extends State<PaypalPayment> {
                       final uri = Uri.parse(url);
                       final payerID = uri.queryParameters['PayerID'];
                       if (payerID != null) {
+                        final paymentError = localizedOr(context, 'plus_error_payment_unconfirmed', 'Payment status could not be confirmed. Check your payment history before retrying.');
                         services.executePayment(paymentId!, payerID).then((id) {
                           widget.onFinish(id);
-                        }).catchError((e) {
-                          print('exception:  $e');
+                        }).catchError((_) {
+                          CommonFunction.toastMessage(paymentError);
                         });
                       }
                       Navigator.of(context).pop();
@@ -67,10 +70,10 @@ class PaypalPaymentState extends State<PaypalPayment> {
               ..loadRequest(Uri.parse(checkoutUrl!));
           }
         });
-      } catch (e) {
-        print('exception:  $e');
+      } catch (_) {
+        if (!mounted) return;
         final snackBar = SnackBar(
-          content: Text('$e'),
+          content: Text(localizedOr(context, 'plus_error_payment_unconfirmed', 'Payment status could not be confirmed. Check your payment history before retrying.')),
           duration: const Duration(seconds: 10),
           action: SnackBarAction(label: 'Close', onPressed: () {}),
         );

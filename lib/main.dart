@@ -109,8 +109,8 @@ Future<void> _initFirebaseMessagingWithLogging() async {
 
     await FirebaseMessaging.instance.subscribeToTopic("all").timeout(const Duration(seconds: 5));
     debugPrint('Successfully subscribed to FCM topic \"all\".');
-  } catch (e, st) {
-    debugPrint('Error during FCM topic subscription: $e\n$st');
+  } catch (_) {
+    if (kDebugMode) debugPrint('FCM topic subscription failed.');
   }
 }
 
@@ -246,19 +246,18 @@ class _MyAppState extends State<MyApp> {
 
         }
       }
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
   }
 
   Future<void> getOneSingleToken(appId) async {
-    OneSignal.Debug.setLogLevel(OSLogLevel.info);
+    OneSignal.Debug.setLogLevel(OSLogLevel.none);
 
     OneSignal.initialize(appId);
     if (kDebugMode) {
-      debugPrint("OneSignal App ID: $appId");
+      debugPrint("OneSignal initialized.");
     }
 
     OneSignal.Notifications.addPermissionObserver((state) {
@@ -278,7 +277,7 @@ class _MyAppState extends State<MyApp> {
     }
 
     if (kDebugMode) {
-      debugPrint("OneSignal ID : ${OneSignal.User.pushSubscription.id}");
+      debugPrint("OneSignal subscription checked.");
     }
 
     OneSignal.Debug.setAlertLevel(OSLogLevel.none);

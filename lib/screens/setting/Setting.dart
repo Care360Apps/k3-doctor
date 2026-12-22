@@ -363,17 +363,13 @@ class _SettingScreenState extends State<SettingScreen> {
     try {
       final response = await RestClient(RetroApi().dioData()).deleteAccountRequest();
       if (response.success == true) {
-        if (response.message != null && response.message!.isNotEmpty) {
-          Fluttertoast.showToast(msg: response.message!);
-        }
+        if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_account_request_completed', 'Your account request was completed.'));
         await _logoutUser();
       } else {
-        if (response.message != null && response.message!.isNotEmpty) {
-          Fluttertoast.showToast(msg: response.message!);
-        }
+        if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_error_account_closure', 'Care360 Plus account closure was not completed. Contact Care360 support for help.'));
       }
-    } catch (e) {
-      Fluttertoast.showToast(msg: e.toString());
+    } catch (_) {
+      if (mounted) Fluttertoast.showToast(msg: localizedOr(context, 'plus_error_account_closure', 'Care360 Plus account closure was not completed. Contact Care360 support for help.'));
     }
     if (mounted) setState(() => _deleteAccountLoading = false);
   }

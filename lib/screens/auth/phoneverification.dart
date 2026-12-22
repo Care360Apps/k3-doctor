@@ -180,8 +180,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
@@ -198,8 +197,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
       );
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (error) {
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;

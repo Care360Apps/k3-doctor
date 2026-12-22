@@ -389,8 +389,7 @@ class _CreateAccountState extends State<CreateAccount> {
                                     ),
                                   ),
                                   validator: (String? value) {
-                                    print(' ${value!.length}');
-                                    if (value.isEmpty) {
+                                    if (value == null || value.isEmpty) {
                                       return getTranslated(context, AppString.please_enter_phone_no).toString();
                                     }
                                     if (value.length != 10) {
@@ -787,9 +786,8 @@ class _CreateAccountState extends State<CreateAccount> {
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
       );
-    } catch (error, stacktrace) {
+    } catch (error) {
       CommonFunction.hideDialog(context);
-      print("Exception occur: $error stackTrace: $stacktrace");
       return BaseModel()..setException(ServerError.withError(error: error));
     }
     return BaseModel()..data = response;
