@@ -16,6 +16,14 @@ class SharedPreferenceHelper {
   /// so [getString] can stay synchronous.
   static const List<String> _secureKeys = [Preferences.auth_token];
 
+  // These legacy gateway secret settings are not consumed by the app. Payment
+  // providers hold server credentials; only public client identifiers belong here.
+  static const List<String> _legacyGatewaySecrets = [
+    Preferences.payPal_sandbox_key,
+    Preferences.stripeSecretKey,
+    Preferences.paypal_secret_key,
+  ];
+
   static final Map<String, String> _secureCache = {};
 
   // call this method from iniState() function of mainApp().
@@ -23,6 +31,9 @@ class SharedPreferenceHelper {
     _preferences = await _instance;
     // Remove passwords retained by legacy app versions before any reauthentication.
     await _preferences!.remove(Preferences.password);
+    for (final key in _legacyGatewaySecrets) {
+      await _preferences!.remove(key);
+    }
     for (final key in _secureKeys) {
       String? value;
       try {
@@ -62,6 +73,9 @@ class SharedPreferenceHelper {
   static Future<bool> setString(String key, String value) async {
     if (key == Preferences.password) {
       throw StateError('Storing a password in SharedPreferences is prohibited.');
+    }
+    if (_legacyGatewaySecrets.contains(key)) {
+      throw StateError('Storing unused gateway secrets in app preferences is prohibited.');
     }
     if (_secureKeys.contains(key)) {
       // Never claim a successful login if keystore/keychain persistence fails.

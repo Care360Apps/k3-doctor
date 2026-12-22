@@ -67,7 +67,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   String? email;
   String? phone;
   String? stripePublicKey;
-  String? paypalSandboxKey;
   String? paypalProductionKey;
   String? razorKey;
   String? flutterWaveKey;
@@ -558,7 +557,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
           businessName = response.data!.businessName;
           email = response.data!.email;
           phone = response.data!.phone;
-          paypalSandboxKey = response.data!.paypalSandboxKey;
           paypalProductionKey = response.data!.paypalProducationKey;
           payStackPublicKey = response.data!.paystackPublicKey;
           _initializePaystack();
