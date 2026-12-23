@@ -36,5 +36,8 @@
   "register_password_hint": "Kalmar sirri",
   "register_sign_in": "Shiga",
   "subscription_doctor_name": "Sunan likita",
-  "upcoming_appointment": "Masu zuwa"
+  "upcoming_appointment": "Masu zuwa",
+  "plus_error_generic": "Ba a iya kammala buƙatar ba. Duba matsayinta kafin sake gwadawa.",
+  "plus_error_conflict": "Ba a iya kammala buƙatar ba. Sake loda bayanai ka duba matsayin yanzu.",
+  "plus_finance_retry": "Sake gwadawa"
 }

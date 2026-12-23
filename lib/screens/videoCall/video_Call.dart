@@ -315,8 +315,12 @@ class _VideoCallState extends State<VideoCall> {
       _remoteUid = null;
     });
 
-    if (widget.appointmentId != null && _engine == null && mounted) {
-      Navigator.of(context).pop();
+    if (_engine == null && mounted) {
+      if (widget.appointmentId == null && widget.flag == 'OutGoing') {
+        OverlayService().removeVideosOverlay(context, widget);
+      } else if (ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).maybePop();
+      }
       return;
     }
     unawaited(_leaveChannelOnce());
@@ -325,6 +329,15 @@ class _VideoCallState extends State<VideoCall> {
   @override
   void initState() {
     super.initState();
+    if (widget.callEnd) {
+      _isEnding = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          Navigator.of(context).maybePop();
+        }
+      });
+      return;
+    }
     if (widget.sessionClient != null || widget.appointmentId != null) {
       unawaited(_startAppointmentSession());
     } else {
@@ -448,6 +461,7 @@ class _VideoCallState extends State<VideoCall> {
   }
 
   Future<void> initAgora() async {
+    if (widget.callEnd || !mounted || _isDisposed || _isEnding) return;
     final resolvedAppId = (appId != null && appId!.isNotEmpty)
         ? appId!.trim()
         : SharedPreferenceHelper.getString(Preferences.agoraAppId);

@@ -11,6 +11,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/brand/care360_professional_role.dart';
 import 'package:doctro/model/AllMedicines.dart';
 import 'package:doctro/model/DoctorStatusChange.dart';
+import 'package:doctro/model/appointment_status_gate.dart';
 import 'package:doctro/model/appointment_details.dart';
 import 'package:doctro/retrofit/api_header.dart';
 import 'package:doctro/retrofit/base_model.dart';
@@ -71,7 +72,9 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   List<String> reportImages = [];
 
   //set hide show approve and cancel button
-  bool hideButton = true;
+  bool hideButton = false;
+  bool _appointmentDetailsVerified = false;
+  final _statusGate = AppointmentStatusGate();
 
   //Show Signal Appointment Details
   int? id;
@@ -421,6 +424,13 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
           future: appointmentDetail,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.done) {
+              if (!_appointmentDetailsVerified) {
+                return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(localizedOr(context, 'plus_error_generic', 'The request could not be completed. Check its status before trying again.')),
+                  TextButton(onPressed: () => setState(() { appointmentDetail = appointmentDetails(); }),
+                      child: Text(localizedOr(context, 'plus_finance_retry', 'Retry'))),
+                ]));
+              }
               return SingleChildScrollView(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -985,7 +995,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     SizedBox(width: 12),
                                                     Expanded(
                                                       child: ElevatedButton(
-                                                        onPressed: _canComplete
+                                                        onPressed: _canComplete && !_statusGate.isPending
                                                             ? () {
                                                                 statusChangeRequest(
                                                                   "complete",
@@ -1036,13 +1046,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                   children: [
                                                     Expanded(
                                                       child: ElevatedButton(
-                                                        onPressed: () {
-                                                          myState(() {
-                                                            statusChangeRequest(
-                                                              "approve",
-                                                            );
-                                                          });
-                                                        },
+                                                        onPressed: _statusGate.isPending ? null : () => statusChangeRequest("approve"),
                                                         style: ElevatedButton.styleFrom(
                                                           backgroundColor:
                                                               loginButton,
@@ -1072,13 +1076,7 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
                                                     SizedBox(width: 12),
                                                     Expanded(
                                                       child: OutlinedButton(
-                                                        onPressed: () {
-                                                          setState(() {
-                                                            statusChangeRequest(
-                                                              "cancel",
-                                                            );
-                                                          });
-                                                        },
+                                                        onPressed: _statusGate.isPending ? null : () => statusChangeRequest("cancel"),
                                                         style: OutlinedButton.styleFrom(
                                                           foregroundColor:
                                                               statusCancel,
@@ -1610,42 +1608,44 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
     );
   }
 
-  Future<BaseModel<DoctorStatusChange>> statusChangeRequest(
-    String status,
-  ) async {
-    Map<String, dynamic> body = {"id": id, "status": status};
-
-    DoctorStatusChange response;
-
-    try {
-      response = await RestClient(
-        RetroApi().dioData(),
-      ).doctorStatusChangeRequest(body);
-      if (!mounted) {
-        return BaseModel()..data = response;
-      }
-      setState(() {
-        if (status == 'approve') {
-          appointmentStatus = 'approve';
-        } else if (status == 'complete') {
-          appointmentStatus = 'complete';
-        } else {
-          appointmentStatus = 'cancel';
-        }
-
-        hideButton = false;
-
-        Fluttertoast.showToast(
-          msg: response.msg!,
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-        );
-      });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+  Future<BaseModel<DoctorStatusChange>> statusChangeRequest(String status) async {
+    if (!mounted || !_appointmentDetailsVerified || id == null || id! <= 0 ||
+        !_statusGate.begin(appointmentStatus, status)) {
+      return BaseModel<DoctorStatusChange>();
     }
-    return BaseModel()..data = response;
+    setState(() {});
+    try {
+      final response = await RestClient(RetroApi().dioData())
+          .doctorStatusChangeRequest({"id": id, "status": status})
+          .timeout(const Duration(seconds: 20));
+      if (!mounted) return BaseModel<DoctorStatusChange>()..data = response;
+      final confirmed = _statusGate.confirmed(response.success);
+      if (confirmed == null) {
+        Fluttertoast.showToast(msg: localizedOr(context, 'plus_error_conflict', 'The request could not be completed. Refresh and check the current status.'));
+      }
+      // Reload server state on both success and rejection; never infer success
+      // from HTTP 200 or enable a repeat mutation on an uncertain result.
+      setState(() {
+        if (confirmed != null) appointmentStatus = confirmed;
+        _appointmentDetailsVerified = false;
+        hideButton = false;
+        appointmentDetail = appointmentDetails();
+      });
+      return BaseModel<DoctorStatusChange>()..data = response;
+    } catch (_) {
+      if (!mounted) return BaseModel<DoctorStatusChange>();
+      if (mounted) {
+        setState(() {
+          _appointmentDetailsVerified = false;
+          hideButton = false;
+          appointmentDetail = appointmentDetails();
+        });
+      }
+      return BaseModel<DoctorStatusChange>()..setException(ServerError.withError(error: localizedOr(context, 'plus_error_generic', 'The request could not be completed. Check its status before trying again.')));
+    } finally {
+      _statusGate.finish();
+      if (mounted) setState(() {});
+    }
   }
 
   Future<BaseModel<AllMedicines>> allMedicinesRequest() async {
@@ -1669,12 +1669,17 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
   }
 
   Future<BaseModel<AppointmentDetails>> appointmentDetails() async {
+    _appointmentDetailsVerified = false;
     AppointmentDetails response;
 
     try {
-      response = await RestClient(RetroApi().dioData()).appointmentDetails(id);
+      response = await RestClient(RetroApi().dioData()).appointmentDetails(id).timeout(const Duration(seconds: 20));
       if (!mounted) {
         return BaseModel()..data = response;
+      }
+      if (response.success != true || response.data == null) {
+        setState(() { _appointmentDetailsVerified = false; hideButton = false; });
+        return BaseModel<AppointmentDetails>()..data = response;
       }
       setState(() {
         final data = response.data;
@@ -1705,10 +1710,11 @@ class _patientDetailsScreenState extends State<patientDetailsScreen>
         policyInsurerName = data?.policyInsurerName ?? "";
         policyNumber = data?.policyNumber ?? "";
         hideButton = normalizedStatus == 'pending';
+        _appointmentDetailsVerified = true;
       });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+    } catch (_) {
+      if (!mounted) return BaseModel<AppointmentDetails>();
+      return BaseModel<AppointmentDetails>()..setException(ServerError.withError(error: localizedOr(context, 'plus_error_generic', 'The request could not be completed. Check its status before trying again.')));
     }
     return BaseModel()..data = response;
   }

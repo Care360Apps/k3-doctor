@@ -334,5 +334,8 @@
   "view_more": "عرض المزيد...",
   "view_pdf_button": "عرض Pdf",
   "withdrawal_available_balance": "الرصيد المتاح",
-  "withdrawal_minimum_amount": "الحد الأدنى لمبلغ السحب"
+  "withdrawal_minimum_amount": "الحد الأدنى لمبلغ السحب",
+  "plus_error_generic": "تعذّر إتمام الطلب. تحقق من حالته قبل إعادة المحاولة.",
+  "plus_error_conflict": "تعذّر إتمام الطلب. حدّث المعلومات وتحقق من الحالة الحالية.",
+  "plus_finance_retry": "إعادة المحاولة"
 }

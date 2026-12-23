@@ -36,5 +36,8 @@
   "register_password_hint": "Okwuntughe",
   "register_sign_in": "Banye",
   "subscription_doctor_name": "Aha dọkịta",
-  "upcoming_appointment": "Na-abịa"
+  "upcoming_appointment": "Na-abịa",
+  "plus_error_generic": "Enweghị ike imecha arịrịọ ahụ. Lelee ọnọdụ ya tupu ị nwaa ọzọ.",
+  "plus_error_conflict": "Enweghị ike imecha arịrịọ ahụ. Weghachite ozi ma lelee ọnọdụ ugbu a.",
+  "plus_finance_retry": "Nwaa ọzọ"
 }
