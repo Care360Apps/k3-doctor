@@ -336,5 +336,8 @@
   "view_more": "View More...",
   "view_pdf_button": "View Pdf",
   "withdrawal_available_balance": "Available balance",
-  "withdrawal_minimum_amount": "Minimum withdrawal amount"
+  "withdrawal_minimum_amount": "Minimum withdrawal amount",
+  "plus_error_generic": "The request could not be completed. Check its status before trying again.",
+  "plus_error_conflict": "The request could not be completed. Refresh and check the current status.",
+  "plus_finance_retry": "Retry"
 }

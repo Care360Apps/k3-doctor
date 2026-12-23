@@ -36,5 +36,8 @@
   "register_password_hint": "Ọ̀rọ̀ aṣínà",
   "register_sign_in": "Wọlé",
   "subscription_doctor_name": "Orúkọ dókítà",
-  "upcoming_appointment": "Ti ń bọ̀"
+  "upcoming_appointment": "Ti ń bọ̀",
+  "plus_error_generic": "A kò lè parí ìbéèrè náà. Ṣàyẹ̀wò ipò rẹ̀ kí o tó tún gbìyànjú.",
+  "plus_error_conflict": "A kò lè parí ìbéèrè náà. Tún ìsọfúnni ṣe kí o sì ṣàyẹ̀wò ipò tó wà.",
+  "plus_finance_retry": "Gbìyànjú lẹ́ẹ̀kan sí i"
 }

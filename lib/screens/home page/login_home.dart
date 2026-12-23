@@ -17,6 +17,7 @@ import 'package:doctro/constant/preferences.dart';
 import 'package:doctro/localization/localization_constant.dart';
 import 'package:doctro/model/appointment_history.dart' as history;
 import 'package:doctro/model/today_appointment.dart';
+import 'package:doctro/model/verified_dashboard_appointments.dart';
 import 'package:doctro/retrofit/server_error.dart';
 import 'package:doctro/screens/home%20page/patient_information.dart';
 import 'package:doctro/screens/videoCall/PhoneScreen.dart';
@@ -54,6 +55,9 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
 
   //Set Loader
   Future? todayAppointment;
+  int _todayRequest = 0, _historyRequest = 0;
+  bool _todayVerified = false, _historyVerified = false;
+  bool _todayLoading = true, _historyLoading = true;
   Timer? timer;
 
   //Set Open Drawer
@@ -861,12 +865,20 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                         ],
                                       ),
                                     ),
+                                  if ((!_todayVerified && !_todayLoading) || (!_historyVerified && !_historyLoading))
+                                    Card(child: ListTile(
+                                      title: Text(localizedOr(context, 'plus_error_conflict', 'The request could not be completed. Refresh and check the current status.')),
+                                      trailing: TextButton(onPressed: () async {
+                                        await todayAppointmentsFunction();
+                                        await fetchHistoryUpcoming();
+                                      }, child: Text(localizedOr(context, 'plus_finance_retry', 'Retry'))),
+                                    )),
                                   if (historyUpcoming.isNotEmpty)
                                     _buildHistoryUpcomingSection(),
                                   todayAppointments.length < 1 && tomorrowAppointments.length < 1 && upcomingAppointments.length < 1 && historyUpcoming.isEmpty
-                                      ? Container(
-                                          child: Container(height: height * 0.6, child: Image.asset("assets/images/no-data.png")),
-                                        )
+                                      ? (_todayVerified && _historyVerified && !_todayLoading && !_historyLoading
+                                          ? Container(height: height * 0.6, child: Image.asset("assets/images/no-data.png"))
+                                          : const SizedBox.shrink())
                                       : Column(
                                           children: [
                                             todayAppointments.length > 0
@@ -922,7 +934,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                   border: Border.all(color: divider),
                                                                 ),
                                                                 child: Text(
-                                                                  _searchResult[index].time!,
+                                                                  (_searchResult[index].time ?? '-'),
                                                                   style: TextStyle(fontSize: 13, color: hintColor, fontWeight: FontWeight.w600),
                                                                 ),
                                                                   ),
@@ -953,7 +965,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                       width: width * 0.15,
                                                                                       child: ClipRRect(
                                                                                         borderRadius: BorderRadius.circular(12),
-                                                                                        child: Container(decoration: new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(_searchResult[index].user!.fullImage!)))),
+                                                                                        child: _bookingAvatar(_searchResult[index].user?.fullImage),
                                                                                       ),
                                                                                     ),
                                                                                     title: Container(
@@ -962,7 +974,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                         top: height * 0.01,
                                                                                       ),
                                                                                       child: Text(
-                                                                                        _searchResult[index].patientName!,
+                                                                                        (_searchResult[index].patientName ?? '-'),
                                                                                         style: TextStyle(fontSize: 16.0),
                                                                                         overflow: TextOverflow.ellipsis,
                                                                                         maxLines: 1,
@@ -990,11 +1002,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                               getTranslated(context, AppString.home_age_data).toString() + " : " + _searchResult[index].age.toString(),
                                                                                               style: TextStyle(fontSize: 12, color: hintColor),
                                                                                             )),
-                                                                                        if (_searchResult[index].hospital!.name != null)
+                                                                                        if (_searchResult[index].hospital?.name != null)
                                                                                           Container(
                                                                                             alignment: AlignmentDirectional.topStart,
                                                                                             child: Text(
-                                                                                              getTranslated(context, AppString.hospital_title).toString() + _searchResult[index].hospital!.name!,
+                                                                                              getTranslated(context, AppString.hospital_title).toString() + (_searchResult[index].hospital?.name ?? ''),
                                                                                               style: TextStyle(fontSize: 12, color: passwordVisibility),
                                                                                               overflow: TextOverflow.ellipsis,
                                                                                               maxLines: 2,
@@ -1034,7 +1046,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                   border: Border.all(color: divider),
                                                                 ),
                                                                 child: Text(
-                                                                  todayAppointments[index].time!,
+                                                                  (todayAppointments[index].time ?? '-'),
                                                                   style: TextStyle(fontSize: 13, color: hintColor, fontWeight: FontWeight.w600),
                                                                 ),
                                                               ),
@@ -1066,7 +1078,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                     height: 48,
                                                                                     width: 48,
                                                                                     child: CachedNetworkImage(
-                                                                                      imageUrl: todayAppointments[index].user!.fullImage ?? '',
+                                                                                      imageUrl: todayAppointments[index].user?.fullImage ?? '',
                                                                                       fit: BoxFit.cover,
                                                                                       placeholder: (_, __) => Container(color: colorWithOpacity(loginButton, 0.08), child: Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
                                                                                       errorWidget: (_, __, ___) => Container(color: colorWithOpacity(loginButton, 0.08), child: Icon(Icons.person, color: hintColor, size: 24)),
@@ -1080,7 +1092,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                                                     children: [
                                                                                       Text(
-                                                                                        todayAppointments[index].patientName!,
+                                                                                        (todayAppointments[index].patientName ?? '-'),
                                                                                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: hintColor),
                                                                                         overflow: TextOverflow.ellipsis,
                                                                                       ),
@@ -1090,10 +1102,10 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                         style: TextStyle(fontSize: 12, color: passwordVisibility),
                                                                                         overflow: TextOverflow.ellipsis,
                                                                                       ),
-                                                                                      if (todayAppointments[index].hospital!.name != null) ...[
+                                                                                      if (todayAppointments[index].hospital?.name != null) ...[
                                                                                         SizedBox(height: 1),
                                                                                         Text(
-                                                                                          todayAppointments[index].hospital!.name!,
+                                                                                          (todayAppointments[index].hospital?.name ?? ''),
                                                                                           style: TextStyle(fontSize: 11, color: passwordVisibility),
                                                                                           overflow: TextOverflow.ellipsis,
                                                                                           maxLines: 1,
@@ -1213,7 +1225,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                   border: Border.all(color: divider),
                                                                 ),
                                                                 child: Text(
-                                                                  _tomorrowSearchResult[i].time!,
+                                                                  (_tomorrowSearchResult[i].time ?? '-'),
                                                                   style: TextStyle(fontSize: 13, color: hintColor, fontWeight: FontWeight.w600),
                                                                 ),
                                                                   ),
@@ -1246,7 +1258,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                       child: ClipRRect(
                                                                                         borderRadius: BorderRadius.circular(12),
                                                                                         child:
-                                                                                            Container(decoration: new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(_tomorrowSearchResult[i].user!.fullImage!)))),
+                                                                                            _bookingAvatar(_tomorrowSearchResult[i].user?.fullImage),
                                                                                       ),
                                                                                     ),
                                                                                     title: Container(
@@ -1255,7 +1267,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                         top: height * 0.01,
                                                                                       ),
                                                                                       child: Text(
-                                                                                        _tomorrowSearchResult[i].patientName!,
+                                                                                        (_tomorrowSearchResult[i].patientName ?? '-'),
                                                                                         style: TextStyle(fontSize: 16.0),
                                                                                         overflow: TextOverflow.ellipsis,
                                                                                         maxLines: 1,
@@ -1288,11 +1300,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                               getTranslated(context, AppString.home_age_data).toString() + " : " + _tomorrowSearchResult[i].age.toString(),
                                                                                               style: TextStyle(fontSize: 12, color: hintColor),
                                                                                             )),
-                                                                                        if (_tomorrowSearchResult[i].hospital!.name != null)
+                                                                                        if (_tomorrowSearchResult[i].hospital?.name != null)
                                                                                           Container(
                                                                                             alignment: AlignmentDirectional.topStart,
                                                                                             child: Text(
-                                                                                              getTranslated(context, AppString.hospital_title).toString() + _tomorrowSearchResult[i].hospital!.name!,
+                                                                                              getTranslated(context, AppString.hospital_title).toString() + (_tomorrowSearchResult[i].hospital?.name ?? ''),
                                                                                               style: TextStyle(fontSize: 12, color: passwordVisibility),
                                                                                               overflow: TextOverflow.ellipsis,
                                                                                               maxLines: 2,
@@ -1333,7 +1345,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                   border: Border.all(color: divider),
                                                                 ),
                                                                 child: Text(
-                                                                  tomorrowAppointments[index].time!,
+                                                                  (tomorrowAppointments[index].time ?? '-'),
                                                                   style: TextStyle(fontSize: 13, color: hintColor, fontWeight: FontWeight.w600),
                                                                 ),
                                                               ),
@@ -1364,13 +1376,13 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                   width: width * 0.15,
                                                                                   child: ClipRRect(
                                                                                     borderRadius: BorderRadius.circular(12),
-                                                                                    child: Container(decoration: new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(tomorrowAppointments[index].user!.fullImage!)))),
+                                                                                    child: _bookingAvatar(tomorrowAppointments[index].user?.fullImage),
                                                                                   ),
                                                                                 ),
                                                                                 title: Container(
                                                                                   alignment: AlignmentDirectional.topStart,
                                                                                   margin: EdgeInsets.only(top: height * 0.01),
-                                                                                  child: Text(tomorrowAppointments[index].patientName!, style: TextStyle(fontSize: 16.0), overflow: TextOverflow.ellipsis),
+                                                                                  child: Text((tomorrowAppointments[index].patientName ?? '-'), style: TextStyle(fontSize: 16.0), overflow: TextOverflow.ellipsis),
                                                                                 ),
                                                                                 trailing: SharedPreferenceHelper
                                                                                             .getString(Preferences
@@ -1419,11 +1431,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                           style: TextStyle(fontSize: 12, color: hintColor),
                                                                                           overflow: TextOverflow.ellipsis,
                                                                                         )),
-                                                                                    if (tomorrowAppointments[index].hospital!.name != null)
+                                                                                    if (tomorrowAppointments[index].hospital?.name != null)
                                                                                       Container(
                                                                                         alignment: AlignmentDirectional.topStart,
                                                                                         child: Text(
-                                                                                          getTranslated(context, AppString.hospital_title).toString() + ' ' + tomorrowAppointments[index].hospital!.name!,
+                                                                                          getTranslated(context, AppString.hospital_title).toString() + ' ' + (tomorrowAppointments[index].hospital?.name ?? ''),
                                                                                           style: TextStyle(fontSize: 12, color: passwordVisibility),
                                                                                           overflow: TextOverflow.ellipsis,
                                                                                           maxLines: 2,
@@ -1520,7 +1532,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                   border: Border.all(color: divider),
                                                                 ),
                                                                 child: Text(
-                                                                  _upcomingSearchResult[i].time!,
+                                                                  (_upcomingSearchResult[i].time ?? '-'),
                                                                   style: TextStyle(fontSize: 13, color: hintColor, fontWeight: FontWeight.w600),
                                                                 ),
                                                                   ),
@@ -1552,7 +1564,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                       child: ClipRRect(
                                                                                         borderRadius: BorderRadius.circular(12),
                                                                                         child:
-                                                                                            Container(decoration: new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(_upcomingSearchResult[i].user!.fullImage!)))),
+                                                                                            _bookingAvatar(_upcomingSearchResult[i].user?.fullImage),
                                                                                       ),
                                                                                     ),
                                                                                     title: Container(
@@ -1561,7 +1573,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                         top: height * 0.01,
                                                                                       ),
                                                                                       child: Text(
-                                                                                        _upcomingSearchResult[i].patientName!,
+                                                                                        (_upcomingSearchResult[i].patientName ?? '-'),
                                                                                         style: TextStyle(fontSize: 16.0),
                                                                                         overflow: TextOverflow.ellipsis,
                                                                                         maxLines: 1,
@@ -1594,11 +1606,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                               getTranslated(context, AppString.home_age_data).toString() + " : " + _upcomingSearchResult[i].age.toString(),
                                                                                               style: TextStyle(fontSize: 12, color: hintColor),
                                                                                             )),
-                                                                                        if (_upcomingSearchResult[i].hospital!.name != null)
+                                                                                        if (_upcomingSearchResult[i].hospital?.name != null)
                                                                                           Container(
                                                                                             alignment: AlignmentDirectional.topStart,
                                                                                             child: Text(
-                                                                                              getTranslated(context, AppString.hospital_title).toString() + _upcomingSearchResult[i].hospital!.name!,
+                                                                                              getTranslated(context, AppString.hospital_title).toString() + (_upcomingSearchResult[i].hospital?.name ?? ''),
                                                                                               style: TextStyle(fontSize: 12, color: passwordVisibility),
                                                                                               overflow: TextOverflow.ellipsis,
                                                                                               maxLines: 2,
@@ -1640,7 +1652,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                       border: Border.all(color: divider),
                                                                     ),
                                                                     child: Text(
-                                                                      DateFormat.MMMd().format(DateTime.parse(upcomingAppointments[index].date!)),
+                                                                      DateTime.tryParse(upcomingAppointments[index].date ?? '') == null ? '-' : DateFormat.MMMd().format(DateTime.parse(upcomingAppointments[index].date!)),
                                                                       style: TextStyle(fontSize: 12, color: hintColor, fontWeight: FontWeight.w600),
                                                                     ),
                                                                   ),
@@ -1653,7 +1665,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                       border: Border.all(color: divider),
                                                                     ),
                                                                     child: Text(
-                                                                      upcomingAppointments[index].time!,
+                                                                      (upcomingAppointments[index].time ?? '-'),
                                                                       style: TextStyle(fontSize: 12, color: hintColor, fontWeight: FontWeight.w600),
                                                                     ),
                                                                   ),
@@ -1686,13 +1698,13 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                   width: width * 0.15,
                                                                                   child: ClipRRect(
                                                                                     borderRadius: BorderRadius.circular(12),
-                                                                                    child: Container(decoration: new BoxDecoration(image: new DecorationImage(fit: BoxFit.fitHeight, image: NetworkImage(upcomingAppointments[index].user!.fullImage!)))),
+                                                                                    child: _bookingAvatar(upcomingAppointments[index].user?.fullImage),
                                                                                   ),
                                                                                 ),
                                                                                 title: Container(
                                                                                   alignment: AlignmentDirectional.topStart,
                                                                                   margin: EdgeInsets.only(top: height * 0.01),
-                                                                                  child: Text(upcomingAppointments[index].patientName!, style: TextStyle(fontSize: 16.0), overflow: TextOverflow.ellipsis),
+                                                                                  child: Text((upcomingAppointments[index].patientName ?? '-'), style: TextStyle(fontSize: 16.0), overflow: TextOverflow.ellipsis),
                                                                                 ),
                                                                                 trailing: SharedPreferenceHelper
                                                                                             .getString(Preferences
@@ -1741,11 +1753,11 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                                                                           style: TextStyle(fontSize: 12, color: hintColor),
                                                                                           overflow: TextOverflow.ellipsis,
                                                                                         )),
-                                                                                    if (upcomingAppointments[index].hospital!.name != null)
+                                                                                    if (upcomingAppointments[index].hospital?.name != null)
                                                                                       Container(
                                                                                         alignment: AlignmentDirectional.topStart,
                                                                                         child: Text(
-                                                                                          getTranslated(context, AppString.hospital_title).toString() + ' ' + upcomingAppointments[index].hospital!.name!,
+                                                                                          getTranslated(context, AppString.hospital_title).toString() + ' ' + (upcomingAppointments[index].hospital?.name ?? ''),
                                                                                           style: TextStyle(fontSize: 12, color: passwordVisibility),
                                                                                           overflow: TextOverflow.ellipsis,
                                                                                           maxLines: 2,
@@ -2045,56 +2057,58 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
     );
   }
 
+  Widget _bookingAvatar(String? url) {
+    final value = url?.trim() ?? '';
+    if (value.isEmpty) return const Icon(Icons.person_outline);
+    return Image.network(value, fit: BoxFit.fitHeight,
+      errorBuilder: (_, __, ___) => const Icon(Icons.person_outline));
+  }
+
   Future<BaseModel<TodayAppointment>> todayAppointmentsFunction() async {
-    TodayAppointment response;
-
+    final request = ++_todayRequest;
+    if (mounted) setState(() { _todayLoading = true; _todayVerified = false; });
     try {
-      todayAppointments.clear();
-      tomorrowAppointments.clear();
-      upcomingAppointments.clear();
-
-      response = await RestClient(RetroApi().dioData()).todayAppointments();
-
-      setState(() {
-        if (response.data!.today!.isNotEmpty) {
-          response.data!.today!.sort((a, b) =>
-              DateFormat("yyyy-MM-dd h:mm a").parse(DateTime.now().toString().split(" ")[0] + " " + a.time!.toUpperCase()).compareTo(DateFormat("yyyy-MM-dd h:mm a").parse(DateTime.now().toString().split(" ")[0] + " " + b.time!.toUpperCase())));
-          todayAppointments.addAll(response.data!.today!);
-        }
-
-        if (response.data!.tomorrow!.isNotEmpty) {
-          response.data!.tomorrow!.sort((a, b) =>
-              DateFormat("yyyy-MM-dd h:mm a").parse(DateTime.now().toString().split(" ")[0] + " " + a.time!.toUpperCase()).compareTo(DateFormat("yyyy-MM-dd h:mm a").parse(DateTime.now().toString().split(" ")[0] + " " + b.time!.toUpperCase())));
-          tomorrowAppointments.addAll(response.data!.tomorrow!);
-        }
-
-        if (response.data!.upcoming!.isNotEmpty) {
-          response.data!.upcoming!.sort((a, b) =>
-              DateFormat("yyyy-MM-dd h:mm a").parse(DateTime.now().toString().split(" ")[0] + " " + a.time!.toUpperCase()).compareTo(DateFormat("yyyy-MM-dd h:mm a").parse(DateTime.now().toString().split(" ")[0] + " " + b.time!.toUpperCase())));
-          upcomingAppointments.addAll(response.data!.upcoming!);
-        }
-      });
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
-      return BaseModel()..setException(ServerError.withError(error: error));
+      final response = await RestClient(RetroApi().dioData()).todayAppointments()
+          .timeout(const Duration(seconds: 20));
+      final verified = VerifiedDashboardAppointments.fromResponse(response);
+      if (mounted && request == _todayRequest) {
+        setState(() {
+          todayAppointments = verified.today;
+          tomorrowAppointments = verified.tomorrow;
+          upcomingAppointments = verified.upcoming;
+          _todayVerified = true;
+        });
+        onSearchTextChanged(_search.text);
+      }
+      return BaseModel<TodayAppointment>()..data = response;
+    } catch (_) {
+      // Keep last confirmed rows; retry banner distinguishes stale/failed data.
+      if (mounted && request == _todayRequest) {
+        return BaseModel<TodayAppointment>()..setException(ServerError.withError(error: localizedOr(context, 'plus_error_generic', 'The request could not be completed. Check its status before trying again.')));
+      }
+      return BaseModel<TodayAppointment>();
+    } finally {
+      if (mounted && request == _todayRequest) setState(() => _todayLoading = false);
     }
-    return BaseModel()..data = response;
   }
 
   Future<void> fetchHistoryUpcoming() async {
+    final request = ++_historyRequest;
+    if (mounted) setState(() { _historyLoading = true; _historyVerified = false; });
     try {
       final response = await RestClient(RetroApi().dioData())
-          .appointmentHistoryScreenRequest();
-      if (mounted) {
+          .appointmentHistoryScreenRequest().timeout(const Duration(seconds: 20));
+      if (response.success != true || response.data?.upcomingAppointment == null) return;
+      if (mounted && request == _historyRequest) {
         setState(() {
-          historyUpcoming.clear();
-          if (response.data?.upcomingAppointment != null) {
-            historyUpcoming.addAll(response.data!.upcomingAppointment!);
-          }
+          historyUpcoming = List.of(response.data!.upcomingAppointment!);
+          _historyVerified = true;
         });
       }
-    } catch (error, stacktrace) {
-      print("Exception occur: $error stackTrace: $stacktrace");
+    } catch (_) {
+      // Preserve last confirmed history and show retry rather than empty data.
+    } finally {
+      if (mounted && request == _historyRequest) setState(() => _historyLoading = false);
     }
   }
 
@@ -2193,41 +2207,33 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           }
           return;
         }
-        if (payload == null || payload['id'] == null) return;
+        if (payload == null || !SharedPreferenceHelper.getBoolean(Preferences.is_logged_in)) return;
+        final rawPeer = payload['id'];
+        final peerId = rawPeer is int ? rawPeer : rawPeer is String ? int.tryParse(rawPeer) : null;
+        if (peerId == null || peerId <= 0) return;
         if (event.result.actionId == "") {
         } else if (event.result.actionId == "decline") {
-          setState(() {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => VideoCall(
-                  callEnd: true,
-                  id: event.notification.additionalData!["id"],
-                ),
-              ),
-            );
-          });
-
-          setState(() {});
+          // Do not construct a call widget or join Agora on decline.
+          return;
         } else if (event.result.actionId == "accept") {
           Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => VideoCall(
                 callEnd: false,
-                id: event.notification.additionalData!["id"],
+                id: peerId,
               ),
             ),
           );
         } else {
-          Navigator.pushReplacement(
+          Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => PhoneScreen(event.notification.additionalData)),
+            MaterialPageRoute(builder: (context) => PhoneScreen({...payload, 'id': peerId})),
           );
         }
       });
-    } catch (error) {
-      print(error);
+    } catch (_) {
+      // Avoid logging private notification payloads.
     }
   }
 
@@ -2363,18 +2369,18 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
     }
 
     todayAppointments.forEach((appointmentData) {
-      if (appointmentData.patientName!.toLowerCase().contains(text.toLowerCase())) {
+      if ((appointmentData.patientName ?? '').toLowerCase().contains(text.toLowerCase())) {
         _searchResult.add(appointmentData);
       }
     });
 
     tomorrowAppointments.forEach((tomorrowData) {
-      if (tomorrowData.patientName!.toLowerCase().contains(text.toLowerCase())) {
+      if ((tomorrowData.patientName ?? '').toLowerCase().contains(text.toLowerCase())) {
         _tomorrowSearchResult.add(tomorrowData);
       }
     });
     upcomingAppointments.forEach((upcomingData) {
-      if (upcomingData.patientName!.toLowerCase().contains(text.toLowerCase())) {
+      if ((upcomingData.patientName ?? '').toLowerCase().contains(text.toLowerCase())) {
         _upcomingSearchResult.add(upcomingData);
       }
     });
