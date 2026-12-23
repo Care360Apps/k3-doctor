@@ -2192,36 +2192,28 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
           }
           return;
         }
-        if (payload == null || payload['id'] == null) return;
+        if (payload == null || !SharedPreferenceHelper.getBoolean(Preferences.is_logged_in)) return;
+        final rawPeer = payload['id'];
+        final peerId = rawPeer is int ? rawPeer : rawPeer is String ? int.tryParse(rawPeer) : null;
+        if (peerId == null || peerId <= 0) return;
         if (event.result.actionId == "") {
         } else if (event.result.actionId == "decline") {
-          setState(() {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => VideoCall(
-                  callEnd: true,
-                  id: event.notification.additionalData!["id"],
-                ),
-              ),
-            );
-          });
-
-          setState(() {});
+          // Do not construct a call widget or join Agora on decline.
+          return;
         } else if (event.result.actionId == "accept") {
           Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => VideoCall(
                 callEnd: false,
-                id: event.notification.additionalData!["id"],
+                id: peerId,
               ),
             ),
           );
         } else {
-          Navigator.pushReplacement(
+          Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => PhoneScreen(event.notification.additionalData)),
+            MaterialPageRoute(builder: (context) => PhoneScreen({...payload, 'id': peerId})),
           );
         }
       });
