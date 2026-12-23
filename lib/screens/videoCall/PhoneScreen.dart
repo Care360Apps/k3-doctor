@@ -79,19 +79,8 @@ class _PhoneScreenState extends State<PhoneScreen> {
                     children: [
                       InkWell(
                         onTap: () {
-                          setState(() {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    VideoCall(
-                                      callEnd: true,
-                                      id: additionalData!["id"],
-                                    ),),
-                            );
-
-                            setState(() {});
-                          });
+                          // Declining is a local dismissal; never join RTC.
+                          Navigator.of(context).maybePop();
                         },
                         child: SvgPicture.asset(
                           'assets/icons/Cut.svg',
