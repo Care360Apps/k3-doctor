@@ -24,6 +24,7 @@ import 'package:doctro/screens/videoCall/PhoneScreen.dart';
 import 'package:doctro/screens/auth/SignIn.dart';
 import '../setting/professional_availability.dart';
 import '../../brand/care360_professional_quick_actions.dart';
+import '../../brand/care360_dashboard_status.dart';
 import '../../brand/care360_professional_role.dart';
 import '../appointment/doctor_practice_screen.dart';
 import 'package:doctro/screens/subscription/Subscription.dart';
@@ -572,10 +573,14 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
+                          Expanded(child: Text(
                             getTranslated(context, AppString.upcoming_title).toString(),
-                            style: TextStyle(fontSize: 20, color: hintColor, fontWeight: FontWeight.w600),
-                          ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 22,
+                              color: Color(0xFF123E4D), fontWeight: FontWeight.w800),
+                          )),
+                          const SizedBox(width: 10),
                           Container(
                             decoration: BoxDecoration(
                               color: colorWhite,
@@ -589,6 +594,7 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                               ],
                             ),
                             child: IconButton(
+                              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
                               onPressed: () {
                                 _scaffoldKey.currentState!.openDrawer();
                               },
@@ -606,8 +612,8 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                       margin: EdgeInsets.only(top: height * 0.012),
                       padding: EdgeInsets.symmetric(horizontal: width * 0.06),
                       child: Container(
-                        height: height * 0.058,
-                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        constraints: const BoxConstraints(minHeight: 54),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
                           color: colorWhite,
                           borderRadius: BorderRadius.circular(18),
@@ -631,12 +637,12 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                   border: InputBorder.none,
                                   hintText: getTranslated(context, AppString.home_search_hint).toString(),
                                   hintStyle: TextStyle(
-                                    fontSize: width * 0.042,
-                                    color: colorWithOpacity(hintColor, 0.4),
+                                    fontSize: 14,
+                                    color: const Color(0xFF405E66),
                                   ),
                                 ),
                                 onChanged: onSearchTextChanged,
-                                textAlign: TextAlign.left,
+                                textAlign: TextAlign.start,
                               ),
                             ),
                             Container(
@@ -682,34 +688,6 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  if (Care360ProfessionalRole.canCreatePrescription(SharedPreferenceHelper.getString(Preferences.user_role)))
-                                    Card(margin: const EdgeInsets.all(16), child: ListTile(
-                                      leading: const Icon(Icons.local_hospital_outlined),
-                                      title: const Text('My medical practice'),
-                                      subtitle: const Text('Profile, schedule and clinical consultations'),
-                                      trailing: const Icon(Icons.chevron_right),
-                                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DoctorPracticeScreen())),
-                                    )),
-                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(key: const Key('plus-trains'), leading: const Icon(Icons.school_outlined), title: const Text('Trains'), subtitle: const Text('Explore CNU and SpeakOut courses'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.pushNamed(context, 'Courses'))),
-                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Professional services'), subtitle: const Text('Training & CPD, Workforce and organizations roadmap'), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const Care360ServicesRoadmap(professional: true))))),
-                                  Care360ProfessionalQuickActions(
-                                    onOpen: (destination) {
-                                      switch (destination) {
-                                        case Care360ProfessionalDestination.appointments:
-                                          Navigator.pushNamed(context, 'AppointmentHistoryScreen');
-                                          break;
-                                        case Care360ProfessionalDestination.schedule:
-                                          Navigator.pushNamed(context, 'Schedule Timings');
-                                          break;
-                                        case Care360ProfessionalDestination.notes:
-                                          Navigator.pushNamed(context, 'Notes');
-                                          break;
-                                        case Care360ProfessionalDestination.messages:
-                                          Navigator.pushNamed(context, 'ChatHome');
-                                          break;
-                                      }
-                                    },
-                                  ),
                                   isFilled == 0
                                       ? GestureDetector(
                                           onTap: () => Navigator.pushNamed(context, "profile"),
@@ -866,19 +844,50 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                       ),
                                     ),
                                   if ((!_todayVerified && !_todayLoading) || (!_historyVerified && !_historyLoading))
-                                    Card(child: ListTile(
-                                      title: Text(localizedOr(context, 'plus_error_conflict', 'The request could not be completed. Refresh and check the current status.')),
-                                      trailing: TextButton(onPressed: () async {
-                                        await todayAppointmentsFunction();
-                                        await fetchHistoryUpcoming();
-                                      }, child: Text(localizedOr(context, 'plus_finance_retry', 'Retry'))),
-                                    )),
+                                    Card(
+                                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(14),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(localizedOr(context, 'plus_error_conflict', 'The request could not be completed. Refresh and check the current status.')),
+                                            const SizedBox(height: 8),
+                                            TextButton.icon(onPressed: () async {
+                                              await todayAppointmentsFunction();
+                                              await fetchHistoryUpcoming();
+                                            }, icon: const Icon(Icons.refresh_rounded),
+                                              label: Text(localizedOr(context, 'plus_finance_retry', 'Retry'))),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  Care360ProfessionalQuickActions(
+                                    onOpen: (destination) {
+                                      switch (destination) {
+                                        case Care360ProfessionalDestination.appointments:
+                                          Navigator.pushNamed(context, 'AppointmentHistoryScreen');
+                                          break;
+                                        case Care360ProfessionalDestination.schedule:
+                                          Navigator.pushNamed(context, 'Schedule Timings');
+                                          break;
+                                        case Care360ProfessionalDestination.notes:
+                                          Navigator.pushNamed(context, 'Notes');
+                                          break;
+                                        case Care360ProfessionalDestination.messages:
+                                          Navigator.pushNamed(context, 'ChatHome');
+                                          break;
+                                      }
+                                    },
+                                  ),
                                   if (historyUpcoming.isNotEmpty)
                                     _buildHistoryUpcomingSection(),
                                   todayAppointments.length < 1 && tomorrowAppointments.length < 1 && upcomingAppointments.length < 1 && historyUpcoming.isEmpty
                                       ? (_todayVerified && _historyVerified && !_todayLoading && !_historyLoading
-                                          ? Container(height: height * 0.6, child: Image.asset("assets/images/no-data.png"))
-                                          : const SizedBox.shrink())
+                                          ? const Care360VerifiedAppointmentsEmpty()
+                                          : (_todayLoading || _historyLoading
+                                              ? const Care360AppointmentsLoading()
+                                              : const SizedBox.shrink()))
                                       : Column(
                                           children: [
                                             todayAppointments.length > 0
@@ -1807,14 +1816,22 @@ class _LoginHomeScreenState extends State<LoginHomeScreen> {
                                             SizedBox(height: 10),
                                           ],
                                         ),
+                                  if (Care360ProfessionalRole.canCreatePrescription(SharedPreferenceHelper.getString(Preferences.user_role)))
+                                    Card(margin: const EdgeInsets.all(16), child: ListTile(
+                                      leading: const Icon(Icons.local_hospital_outlined),
+                                      title: const Text('My medical practice'),
+                                      subtitle: const Text('Profile, schedule and clinical consultations'),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DoctorPracticeScreen())),
+                                    )),
+                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(key: const Key('plus-trains'), leading: const Icon(Icons.school_outlined), title: const Text('Trains'), subtitle: const Text('Explore CNU and SpeakOut courses'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.pushNamed(context, 'Courses'))),
+                                  Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Professional services'), subtitle: const Text('Training & CPD, Workforce and organizations roadmap'), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const Care360ServicesRoadmap(professional: true))))),
                                 ],
                               ),
                             ),
                     );
                   } else {
-                    return Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return const Care360AppointmentsLoading();
                   }
                 }),
           ),

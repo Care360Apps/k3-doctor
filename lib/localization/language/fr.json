@@ -39,5 +39,15 @@
   "upcoming_appointment": "À venir",
   "plus_error_generic": "Impossible de terminer la demande. Vérifiez son état avant de réessayer.",
   "plus_error_conflict": "Impossible de terminer la demande. Actualisez et vérifiez l’état actuel.",
-  "plus_finance_retry": "Réessayer"
+  "plus_finance_retry": "Réessayer",
+  "plus_dashboard_title": "Votre espace de soins",
+  "plus_dashboard_intro": "Vos outils cliniques, au même endroit.",
+  "plus_dashboard_quick_actions": "Actions rapides",
+  "plus_dashboard_appointments_description": "Consulter les consultations",
+  "plus_dashboard_schedule_description": "Gérer les disponibilités",
+  "plus_dashboard_notes_description": "Ouvrir votre espace clinique",
+  "plus_dashboard_messages_description": "Ouvrir les conversations",
+  "plus_dashboard_empty": "Aucun rendez-vous à venir",
+  "plus_dashboard_empty_detail": "Les nouveaux rendez-vous apparaîtront ici. Consultez votre planning ci-dessus.",
+  "plus_dashboard_loading": "Chargement des rendez-vous…"
 }

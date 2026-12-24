@@ -337,5 +337,15 @@
   "withdrawal_minimum_amount": "الحد الأدنى لمبلغ السحب",
   "plus_error_generic": "تعذّر إتمام الطلب. تحقق من حالته قبل إعادة المحاولة.",
   "plus_error_conflict": "تعذّر إتمام الطلب. حدّث المعلومات وتحقق من الحالة الحالية.",
-  "plus_finance_retry": "إعادة المحاولة"
+  "plus_finance_retry": "إعادة المحاولة",
+  "plus_dashboard_title": "مساحة عمل الرعاية الخاصة بك",
+  "plus_dashboard_intro": "أدواتك السريرية في مكان واحد.",
+  "plus_dashboard_quick_actions": "إجراءات سريعة",
+  "plus_dashboard_appointments_description": "مراجعة الاستشارات",
+  "plus_dashboard_schedule_description": "إدارة أوقات التوفر",
+  "plus_dashboard_notes_description": "فتح مساحة العمل السريرية",
+  "plus_dashboard_messages_description": "فتح المحادثات",
+  "plus_dashboard_empty": "لا توجد مواعيد قادمة",
+  "plus_dashboard_empty_detail": "ستظهر المواعيد الجديدة هنا. راجع جدولك أعلاه.",
+  "plus_dashboard_loading": "جارٍ تحميل المواعيد…"
 }
