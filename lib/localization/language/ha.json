@@ -39,5 +39,15 @@
   "upcoming_appointment": "Masu zuwa",
   "plus_error_generic": "Ba a iya kammala buƙatar ba. Duba matsayinta kafin sake gwadawa.",
   "plus_error_conflict": "Ba a iya kammala buƙatar ba. Sake loda bayanai ka duba matsayin yanzu.",
-  "plus_finance_retry": "Sake gwadawa"
+  "plus_finance_retry": "Sake gwadawa",
+  "plus_dashboard_title": "Wurin aikinka na kula da lafiya",
+  "plus_dashboard_intro": "Kayan aikin kula da lafiya a wuri guda.",
+  "plus_dashboard_quick_actions": "Ayyuka masu sauri",
+  "plus_dashboard_appointments_description": "Duba shawarwarin lafiya",
+  "plus_dashboard_schedule_description": "Sarrafa lokutan da kake samuwa",
+  "plus_dashboard_notes_description": "Buɗe wurin aikin lafiya",
+  "plus_dashboard_messages_description": "Buɗe tattaunawa",
+  "plus_dashboard_empty": "Babu alƙawura masu zuwa",
+  "plus_dashboard_empty_detail": "Sabbin alƙawura za su bayyana a nan. Duba jadawalinka a sama.",
+  "plus_dashboard_loading": "Ana loda alƙawura…"
 }

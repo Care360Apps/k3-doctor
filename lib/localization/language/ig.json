@@ -39,5 +39,15 @@
   "upcoming_appointment": "Na-abịa",
   "plus_error_generic": "Enweghị ike imecha arịrịọ ahụ. Lelee ọnọdụ ya tupu ị nwaa ọzọ.",
   "plus_error_conflict": "Enweghị ike imecha arịrịọ ahụ. Weghachite ozi ma lelee ọnọdụ ugbu a.",
-  "plus_finance_retry": "Nwaa ọzọ"
+  "plus_finance_retry": "Nwaa ọzọ",
+  "plus_dashboard_title": "Ebe ọrụ nlekọta gị",
+  "plus_dashboard_intro": "Ngwa ọrụ nlekọta ahụike gị n’otu ebe.",
+  "plus_dashboard_quick_actions": "Omume ngwa ngwa",
+  "plus_dashboard_appointments_description": "Lelee ndụmọdụ ahụike",
+  "plus_dashboard_schedule_description": "Hazie oge ị dị",
+  "plus_dashboard_notes_description": "Mepee ebe ọrụ nlekọta gị",
+  "plus_dashboard_messages_description": "Mepee mkparịta ụka",
+  "plus_dashboard_empty": "Enweghị oge nhọpụta na-abịa",
+  "plus_dashboard_empty_detail": "Oge nhọpụta ọhụrụ ga-apụta ebe a. Lelee usoro oge gị n’elu.",
+  "plus_dashboard_loading": "A na-ebunye oge nhọpụta…"
 }

@@ -39,5 +39,15 @@
   "upcoming_appointment": "Ti ń bọ̀",
   "plus_error_generic": "A kò lè parí ìbéèrè náà. Ṣàyẹ̀wò ipò rẹ̀ kí o tó tún gbìyànjú.",
   "plus_error_conflict": "A kò lè parí ìbéèrè náà. Tún ìsọfúnni ṣe kí o sì ṣàyẹ̀wò ipò tó wà.",
-  "plus_finance_retry": "Gbìyànjú lẹ́ẹ̀kan sí i"
+  "plus_finance_retry": "Gbìyànjú lẹ́ẹ̀kan sí i",
+  "plus_dashboard_title": "Ààyè iṣẹ́ ìtọ́jú rẹ",
+  "plus_dashboard_intro": "Àwọn irinṣẹ́ iṣẹ́ ìlera rẹ ní ibi kan.",
+  "plus_dashboard_quick_actions": "Ìgbésẹ̀ kíákíá",
+  "plus_dashboard_appointments_description": "Ṣàyẹ̀wò ìfọ̀rọ̀wánilẹ́nuwò ìlera",
+  "plus_dashboard_schedule_description": "Ṣètò àkókò tí o wà",
+  "plus_dashboard_notes_description": "Ṣí ààyè iṣẹ́ ìtọ́jú rẹ",
+  "plus_dashboard_messages_description": "Ṣí àwọn ìjíròrò",
+  "plus_dashboard_empty": "Kò sí ìpàdé tó ń bọ̀",
+  "plus_dashboard_empty_detail": "Àwọn ìpàdé tuntun yóò hàn níbí. Ṣàyẹ̀wò ètò àkókò rẹ lókè.",
+  "plus_dashboard_loading": "Ń kó àwọn ìpàdé jọ…"
 }

@@ -339,5 +339,15 @@
   "withdrawal_minimum_amount": "Minimum withdrawal amount",
   "plus_error_generic": "The request could not be completed. Check its status before trying again.",
   "plus_error_conflict": "The request could not be completed. Refresh and check the current status.",
-  "plus_finance_retry": "Retry"
+  "plus_finance_retry": "Retry",
+  "plus_dashboard_title": "Your care workspace",
+  "plus_dashboard_intro": "Your clinical tools, in one place.",
+  "plus_dashboard_quick_actions": "Quick actions",
+  "plus_dashboard_appointments_description": "Review consultations",
+  "plus_dashboard_schedule_description": "Manage availability",
+  "plus_dashboard_notes_description": "Open your clinical workspace",
+  "plus_dashboard_messages_description": "Open conversations",
+  "plus_dashboard_empty": "No upcoming appointments",
+  "plus_dashboard_empty_detail": "New appointments will appear here. Review your schedule above.",
+  "plus_dashboard_loading": "Loading appointments…"
 }
