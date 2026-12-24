@@ -39,5 +39,8 @@
   "upcoming_appointment": "Masu zuwa",
   "plus_error_generic": "Ba a iya kammala buƙatar ba. Duba matsayinta kafin sake gwadawa.",
   "plus_error_conflict": "Ba a iya kammala buƙatar ba. Sake loda bayanai ka duba matsayin yanzu.",
-  "plus_finance_retry": "Sake gwadawa"
+  "plus_finance_retry": "Sake gwadawa",
+  "plus_account_deletion_request": "Nemi share asusu",
+  "plus_account_deletion_request_detail": "Buɗe shafin buƙatun Care360 na hukuma. Ma’aikata za su tabbatar da mallakar asusu su duba ƙa’idojin adana bayanai da suka shafi buƙatarka. Buɗe shafin ba ya miƙa buƙata ko share asusunka.",
+  "plus_account_deletion_link_error": "Ba a iya buɗe shafin buƙatar ba. Buɗe wannan adireshin a burauzarka:"
 }

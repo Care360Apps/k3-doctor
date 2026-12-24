@@ -339,5 +339,8 @@
   "withdrawal_minimum_amount": "Minimum withdrawal amount",
   "plus_error_generic": "The request could not be completed. Check its status before trying again.",
   "plus_error_conflict": "The request could not be completed. Refresh and check the current status.",
-  "plus_finance_retry": "Retry"
+  "plus_finance_retry": "Retry",
+  "plus_account_deletion_request": "Request account deletion",
+  "plus_account_deletion_request_detail": "Open the official Care360 request page. Staff verify account ownership and review applicable retention requirements. Opening this page does not submit a request or delete your account.",
+  "plus_account_deletion_link_error": "Could not open the request page. Visit this address in your browser:"
 }

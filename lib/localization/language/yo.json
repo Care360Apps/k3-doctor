@@ -39,5 +39,8 @@
   "upcoming_appointment": "Ti ń bọ̀",
   "plus_error_generic": "A kò lè parí ìbéèrè náà. Ṣàyẹ̀wò ipò rẹ̀ kí o tó tún gbìyànjú.",
   "plus_error_conflict": "A kò lè parí ìbéèrè náà. Tún ìsọfúnni ṣe kí o sì ṣàyẹ̀wò ipò tó wà.",
-  "plus_finance_retry": "Gbìyànjú lẹ́ẹ̀kan sí i"
+  "plus_finance_retry": "Gbìyànjú lẹ́ẹ̀kan sí i",
+  "plus_account_deletion_request": "Béèrè pípa àkọọ́lẹ̀ rẹ́",
+  "plus_account_deletion_request_detail": "Ṣí ojú ìwé ìbéèrè Care360 tí ilé-iṣẹ́ fọwọ́ sí. Àwọn òṣìṣẹ́ yóò jẹ́rìí sí ẹni tó ni àkọọ́lẹ̀ náà, wọ́n á sì ṣàyẹ̀wò àwọn ìlànà ìpamọ́ àkọsílẹ̀ tó kan án. Ṣíṣí ojú ìwé yìí kò fi ìbéèrè ránṣẹ́, kò sì pa àkọọ́lẹ̀ rẹ́.",
+  "plus_account_deletion_link_error": "A kò lè ṣí ojú ìwé ìbéèrè náà. Lọ sí àdírẹ́sì yìí nínú aṣàwákiri rẹ:"
 }
