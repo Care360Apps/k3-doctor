@@ -39,5 +39,8 @@
   "upcoming_appointment": "Na-abịa",
   "plus_error_generic": "Enweghị ike imecha arịrịọ ahụ. Lelee ọnọdụ ya tupu ị nwaa ọzọ.",
   "plus_error_conflict": "Enweghị ike imecha arịrịọ ahụ. Weghachite ozi ma lelee ọnọdụ ugbu a.",
-  "plus_finance_retry": "Nwaa ọzọ"
+  "plus_finance_retry": "Nwaa ọzọ",
+  "plus_account_deletion_request": "Rịọ ka ehichapụ akaụntụ",
+  "plus_account_deletion_request_detail": "Mepee ihu akwụkwọ arịrịọ Care360 kwadoro. Ndị ọrụ ga-enyocha ma akaụntụ ahụ ọ bụ nke gị ma lelee ihe achọrọ gbasara idobe ndekọ. Imepe ihu akwụkwọ a anaghị ezipụ arịrịọ ma ọ bụ hichapụ akaụntụ gị.",
+  "plus_account_deletion_link_error": "Enweghị ike imepe ihu akwụkwọ arịrịọ. Gaa na adreesị a na ihe nchọgharị gị:"
 }
