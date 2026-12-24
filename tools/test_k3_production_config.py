@@ -60,6 +60,63 @@ class ProductionConfigTests(unittest.TestCase):
                 production.prepare("android", source, target, api, "care360production")
                 self.assertEqual(json.loads(target.read_text())["K3_WORKFORCE_PILOT"], "false")
 
+    def test_exact_production_notice_allowed_and_other_medic_urls_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "google-services.json"
+            source.write_text(json.dumps({
+                "project_info": {"project_id": "care360production", "project_number": "12345678"},
+                "client": [{"client_info": {"mobilesdk_app_id": "1:123:android:1",
+                            "android_client_info": {"package_name": "com.cnu.doctor"}},
+                            "api_key": [{"current_key": "fake-for-unit-testing"}]}],
+            }))
+            api = "https://medic.care360hms.com/api/"
+            approved = "https://medic.care360hms.com/workforce-privacy.html"
+            version = "workforce-2026-11-21-v1"
+            env = {"K3_ENABLE_WORKFORCE_IN_BUILD": "true", "K3_REQUIRE_WORKFORCE_NOTICE": "true",
+                   "K3_WORKFORCE_PRIVACY_NOTICE_VERSION": version,
+                   "K3_WORKFORCE_PRIVACY_NOTICE_URL": approved}
+            with patch.dict("os.environ", env):
+                target = Path(d) / "approved.json"
+                production.prepare("android", source, target, api, "care360production")
+                vals = json.loads(target.read_text())
+                self.assertEqual(vals["K3_WORKFORCE_PILOT"], "true")
+                self.assertEqual(vals["K3_WORKFORCE_PRIVACY_NOTICE_URL"], approved)
+                self.assertEqual(vals["K3_WORKFORCE_PRIVACY_NOTICE_VERSION"], version)
+            for rejected in (
+                    "https://medic.care360hms.com",
+                    "https://medic.care360hms.com/",
+                    "https://medic.care360hms.com/another-notice.html",
+                    "https://medic.care360hms.com/workforce-privacy.html/",
+                    "http://medic.care360hms.com/workforce-privacy.html",
+                    "https://care360hms.com/workforce-privacy.html",
+                    "https://other.care360hms.com/workforce-privacy.html",
+                    "https://medic.care360hms.com.invalid/workforce-privacy.html",
+                    "https://medic.care360hms.com@evil.example/workforce-privacy.html",
+                    "https://name:pass@medic.care360hms.com/workforce-privacy.html",
+                    "https://medic.care360hms.com:444/workforce-privacy.html",
+                    "https://medic.care360hms.com:443/workforce-privacy.html",
+                    "https://medic.care360hms.com/workforce-privacy.html?token=foo",
+                    "https://medic.care360hms.com/workforce-privacy.html#accept",
+                    "https://medic.care360hms.com/workforce-privacy.html?",
+                    "https://medic.care360hms.com/workforce-privacy.html#",
+                    "https://medic.care360hms.com/%77orkforce-privacy.html",
+                    "https://medic.care360hms.com/other/../workforce-privacy.html",
+                    "https://MEDIC.care360hms.com/workforce-privacy.html",
+                    "https://care360apps.com.evil.test/workforce-privacy.html",
+            ):
+                with self.subTest(url=rejected), patch.dict(
+                        "os.environ", {**env, "K3_WORKFORCE_PRIVACY_NOTICE_URL": rejected}):
+                    target = Path(d) / "blocked.json"
+                    with self.assertRaises(ValueError):
+                        production.prepare("android", source, target, api, "care360production")
+                    self.assertFalse(target.exists())
+            for rejected_version in ("", "unsafe version", "x" * 81):
+                with self.subTest(version=rejected_version), patch.dict(
+                        "os.environ", {**env, "K3_WORKFORCE_PRIVACY_NOTICE_VERSION": rejected_version}):
+                    with self.assertRaises(ValueError):
+                        production.prepare("android", source, Path(d) / "blocked.json",
+                                           api, "care360production")
+
     def test_android_config_uses_exact_plus_app(self):
         with tempfile.TemporaryDirectory() as d:
             source = Path(d) / "google-services.json"

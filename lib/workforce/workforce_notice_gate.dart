@@ -21,7 +21,8 @@ class WorkforceNoticeGate {
   );
 
   static Uri? approvedUrl([String? candidate]) {
-    final uri = Uri.tryParse((candidate ?? configuredUrl).trim());
+    final value = (candidate ?? configuredUrl).trim();
+    final uri = Uri.tryParse(value);
     if (uri == null ||
         uri.scheme != 'https' ||
         uri.userInfo.isNotEmpty ||
@@ -33,7 +34,11 @@ class WorkforceNoticeGate {
     final host = uri.host.toLowerCase();
     final ownedByCare360 =
         host == 'care360apps.com' || host.endsWith('.care360apps.com');
-    if (!ownedByCare360 ||
+    // Only this exact published notice is approved on the production API host.
+    // Compare the unparsed value so alternate paths/encodings are not admitted.
+    final approvedProductionNotice = value ==
+        'https://medic.care360hms.com/workforce-privacy.html';
+    if ((!ownedByCare360 && !approvedProductionNotice) ||
         uri.pathSegments.where((segment) => segment.isNotEmpty).isEmpty) {
       return null;
     }
