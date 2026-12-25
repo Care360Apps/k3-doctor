@@ -53,17 +53,34 @@ jobs:
         run: python3 tools/k3_staging_config.py --platform android --firebase android/app/google-services.json --out "$RUNNER_TEMP/k3_staging.json" --android-package com.cnu.doctor.k3staging
       - name: Enable Swift Package Manager for iOS-only plugins
         run: flutter config --enable-swift-package-manager
-      - run: flutter pub get --enforce-lockfile
+      - name: Exclude iOS native project from Linux-only Android build
+        run: |
+          test -d ios
+          test ! -e "$RUNNER_TEMP/k3-ios-project"
+          mv ios "$RUNNER_TEMP/k3-ios-project"
+      - name: Get Flutter dependencies with pinned lockfile
+        run: |
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
       - run: dart run build_runner build --delete-conflicting-outputs
       - name: Enforce environment-defined API URL in Retrofit code
         run: python3 tools/k3_rewrite_generated_url.py
       - name: Android debug build (must use verified staging API config)
         run: flutter build apk --debug --dart-define=K3_BUILD_ENV=staging --dart-define-from-file="$RUNNER_TEMP/k3_staging.json"
+      - name: Verify dependency lockfile unchanged after build
+        run: git diff --exit-code -- pubspec.lock
       - uses: actions/upload-artifact@v4
         with:
           name: k3-staging-android-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 3
+      - name: Restore iOS project after Android build
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/k3-ios-project" ]; then
+            test ! -e ios
+            mv "$RUNNER_TEMP/k3-ios-project" ios
+          fi
   ios:
     if: ${{ inputs.platform == 'ios' && vars.K3_STAGING_API_VERIFIED == 'true' }}
     runs-on: macos-latest
