@@ -1,4 +1,5 @@
 import '../../payments/care360_paystack_client.dart';
+import '../../payments/pending_paystack_subscription.dart';
 import 'dart:convert';
 import 'package:doctro/constant/app_string.dart';
 import 'package:doctro/constant/color_constant.dart';
@@ -13,6 +14,7 @@ import 'package:doctro/retrofit/network_api.dart';
 import 'package:doctro/constant/prefConstatnt.dart';
 import 'package:doctro/constant/preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:paystack_flutter_sdk/paystack_flutter_sdk.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -80,6 +82,11 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   final Paystack _paystack = Paystack();
   String? paymentToken;
   bool _isPaystackReady = false;
+  bool _subscriptionSubmitting = false;
+  bool _pendingNeedsReview = false;
+  static const _pendingStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
 
   /// FlutterWave ///
   final String txRef = "";
@@ -110,6 +117,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
 
     _initializePaystack();
+    _restorePendingCheckoutIndicator();
   }
 
   ///RazorPay Payment///
@@ -152,7 +160,9 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     payStack = SharedPreferenceHelper.getInt(Preferences.PayStack);
     flutterWave = SharedPreferenceHelper.getInt(Preferences.FlutterWave);
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_paystackSubmitting && !_subscriptionSubmitting,
+      child: Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -167,7 +177,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
             color: hintColor,
             size: 35.0,
           ),
-          onPressed: () {
+          onPressed: (_paystackSubmitting || _subscriptionSubmitting) ? null : () {
             Navigator.pop(context);
           },
         ),
@@ -215,6 +225,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   activeColor: colorBlack,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
+                                    if (_paystackSubmitting || _subscriptionSubmitting || _pendingNeedsReview) return;
                                     setState(() {
                                       _character = value;
                                     });
@@ -260,6 +271,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   activeColor: colorBlack,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
+                                    if (_paystackSubmitting || _subscriptionSubmitting || _pendingNeedsReview) return;
                                     setState(() {
                                       _character = value;
                                     });
@@ -305,6 +317,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   activeColor: colorBlack,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
+                                    if (_paystackSubmitting || _subscriptionSubmitting || _pendingNeedsReview) return;
                                     setState(() {
                                       _character = value;
                                     });
@@ -345,6 +358,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   activeColor: colorBlack,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
+                                    if (_paystackSubmitting || _subscriptionSubmitting || _pendingNeedsReview) return;
                                     setState(() {
                                       _character = value;
                                     });
@@ -390,6 +404,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   activeColor: colorBlack,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
+                                    if (_paystackSubmitting || _subscriptionSubmitting || _pendingNeedsReview) return;
                                     setState(() {
                                       _character = value;
                                     });
@@ -430,6 +445,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   activeColor: colorBlack,
                                   groupValue: _character,
                                   onChanged: (SingingCharacter? value) {
+                                    if (_paystackSubmitting || _subscriptionSubmitting || _pendingNeedsReview) return;
                                     setState(() {
                                       _character = value;
                                     });
@@ -450,6 +466,12 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
           child: GestureDetector(
             onTap: () {
+              if (_paystackSubmitting || _subscriptionSubmitting) return;
+              if (_pendingNeedsReview) {
+                payStackFunction();
+                return;
+              }
+              if (_character == null) return;
               str = "$_character";
               parts = str.split(".");
               startPart = parts[0].trim();
@@ -491,7 +513,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                 payStackFunction();
               } else if (_character!.index == 5) {
                 purchaseSubscriptions();
-                Navigator.pushNamed(context, "loginHome");
               }
             },
             child: Container(
@@ -502,13 +523,18 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
               width: MediaQuery.of(context).size.width,
               child: Center(
                 child: Text(
-                  getTranslated(context, AppString.payment_gateway_pay).toString(),
+                  _paystackSubmitting || _subscriptionSubmitting
+                      ? 'Checking payment…'
+                      : _pendingNeedsReview
+                          ? 'Check payment status'
+                          : getTranslated(context, AppString.payment_gateway_pay).toString(),
                   style: TextStyle(color: colorWhite, fontSize: 20),
                 ),
               ),
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -574,7 +600,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   }
 
   Future<void> _initializePaystack() async {
-    if (payStackPublicKey == null || payStackPublicKey!.isEmpty) {
+    if (payStackPublicKey == null || payStackPublicKey!.isEmpty || payStackPublicKey == 'N_A') {
+      _isPaystackReady = false;
       return;
     }
     try {
@@ -589,30 +616,48 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   }
 
   Future<BaseModel<PurchaseSubscription>> purchaseSubscriptions() async {
-    var parseData = json.decode(plan!);
-
-    Map<String, dynamic> body = {
-      "subscription_id": id,
-      "payment_token": _character!.index == 5 ? '' : aPaymentToken,
-      "payment_status": _character!.index == 5 ? 0 : 1,
-      "payment_type": paymentType,
-      "duration": ("${parseData[value]['month']}"),
-      "amount": ("${parseData[value]['price']}"),
+    if (_subscriptionSubmitting || _paystackSubmitting || !mounted ||
+        _character == null) return BaseModel<PurchaseSubscription>();
+    final parseData = json.decode(plan!);
+    final isCod = _character == SingingCharacter.COD;
+    final selectedId = id;
+    final selectedDuration = int.tryParse("${parseData[value]['month']}");
+    final selectedType = paymentType.toString();
+    final reference = aPaymentToken ?? '';
+    if (selectedId == null || selectedDuration == null ||
+        (!isCod && reference.isEmpty)) return BaseModel<PurchaseSubscription>();
+    setState(() => _subscriptionSubmitting = true);
+    final Map<String, dynamic> body = {
+      "subscription_id": selectedId,
+      "payment_token": isCod ? '' : reference,
+      "payment_status": isCod ? 0 : 1,
+      "payment_type": selectedType,
+      "duration": selectedDuration,
+      "amount": "${parseData[value]['price']}",
     };
 
-    PurchaseSubscription response;
-
     try {
-      response = await RestClient(RetroApi().dioData()).purchaseSubscriptionRequest(body);
-      setState(() {
-        SharedPreferenceHelper.setInt(Preferences.subscription_status, 1);
-        Navigator.pushNamed(context, "loginHome");
-        Fluttertoast.showToast(gravity: ToastGravity.BOTTOM, msg: getTranslated(context, AppString.payment_success).toString());
-      });
+      final client = RestClient(RetroApi().dioData());
+      final response = await client.purchaseSubscriptionRequest(body);
+      if (!mounted) return BaseModel<PurchaseSubscription>()..data = response;
+      final readback = await client.subscriptionRequest();
+      if (response.success == true && !isCod &&
+          isVerifiedPaidSubscription(readback,
+              subscriptionId: selectedId,
+              duration: selectedDuration,
+              paymentType: selectedType,
+              reference: reference)) {
+        await _activateVerifiedSubscription();
+      } else {
+        _showUnconfirmedPayment();
+      }
+      return BaseModel<PurchaseSubscription>()..data = response;
     } catch (error) {
-      return BaseModel()..setException(ServerError.withError(error: error));
+      _showUnconfirmedPayment();
+      return BaseModel<PurchaseSubscription>()..setException(ServerError.withError(error: error));
+    } finally {
+      if (mounted) setState(() => _subscriptionSubmitting = false);
     }
-    return BaseModel()..data = response;
   }
 
   ///FlutterWave Payment ///
@@ -642,39 +687,173 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   /// payStack payment ///
 
   bool _paystackSubmitting = false;
-  Future<void> payStackFunction() async {
-    if (_paystackSubmitting) return;
-    _paystackSubmitting = true;
+
+  String _pendingCheckoutKey() {
+    final account = SharedPreferenceHelper.getString(Preferences.doctorId);
+    if (int.tryParse(account) == null || int.parse(account) <= 0) {
+      throw const FormatException('No verified checkout account.');
+    }
+    return 'care360.paystack.subscription.pending.$account';
+  }
+
+  bool _sameCheckoutAccount(String key) =>
+      mounted && _pendingCheckoutKey() == key;
+
+  Future<void> _restorePendingCheckoutIndicator() async {
     try {
-    if (!_isPaystackReady) {
-      await _initializePaystack();
-    }
-    if (!_isPaystackReady) {
-      Fluttertoast.showToast(gravity: ToastGravity.BOTTOM, msg: getTranslated(context, AppString.payment_not_complete).toString(), toastLength: Toast.LENGTH_SHORT);
-      return;
-    }
-    var parseData = json.decode(plan!);
-    final amountToPaystack = num.parse("${parseData[value]['price']}");
-    final session = await _createPaystackSession(amountToPaystack);
-    if (session == null) {
-      Fluttertoast.showToast(gravity: ToastGravity.BOTTOM, msg: getTranslated(context, AppString.payment_not_complete).toString(), toastLength: Toast.LENGTH_SHORT);
-      return;
-    }
-    final response = await _paystack.launch(session.accessCode);
-    if (response.status == "success" && response.reference == session.reference) {
-      paymentToken = session.reference;
-      aPaymentToken = session.reference;
-      aPaymentToken != "" ? purchaseSubscriptions() : Fluttertoast.showToast(gravity: ToastGravity.BOTTOM, msg: getTranslated(context, AppString.payment_not_complete).toString(), toastLength: Toast.LENGTH_SHORT);
-      setState(() {
-        paymentToken = response.reference;
-      });
-    } else {
-      Fluttertoast.showToast(gravity: ToastGravity.BOTTOM, msg: response.message, toastLength: Toast.LENGTH_SHORT);
-    }
-  
+      final key = _pendingCheckoutKey();
+      final raw = await _pendingStorage.read(key: key);
+      if (_sameCheckoutAccount(key) && !_paystackSubmitting) {
+        setState(() => _pendingNeedsReview = raw != null);
+      }
     } catch (_) {
-      Fluttertoast.showToast(msg: getTranslated(context, AppString.payment_not_complete).toString());
-    } finally { _paystackSubmitting = false; }
+      // Do not initiate another payment if the pending state cannot be read.
+      if (mounted) setState(() => _pendingNeedsReview = true);
+    }
+  }
+
+  void _showUnconfirmedPayment() {
+    if (!mounted) return;
+    Fluttertoast.showToast(
+      msg: 'Payment is not confirmed. If you paid, do not pay again; check the payment status or contact support.',
+      toastLength: Toast.LENGTH_LONG,
+    );
+  }
+
+  Future<void> _activateVerifiedSubscription() async {
+    if (!mounted) return;
+    await SharedPreferenceHelper.setInt(Preferences.subscription_status, 1);
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, "loginHome");
+    Fluttertoast.showToast(
+      gravity: ToastGravity.BOTTOM,
+      msg: getTranslated(context, AppString.payment_success).toString(),
+      toastLength: Toast.LENGTH_SHORT,
+    );
+  }
+
+  Future<bool> _readConfirmedPaystack(
+    String key,
+    PendingPaystackSubscription pending,
+  ) async {
+    if (!_sameCheckoutAccount(key)) return false;
+    try {
+      final snapshot = await RestClient(RetroApi().dioData()).subscriptionRequest();
+      return _sameCheckoutAccount(key) && pending.isConfirmed(snapshot);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _settlePaystack(
+    String key,
+    PendingPaystackSubscription pending,
+  ) async {
+    if (!_sameCheckoutAccount(key)) return;
+    var confirmed = await _readConfirmedPaystack(key, pending);
+    if (!confirmed && !pending.submissionAttempted && _sameCheckoutAccount(key)) {
+      final attempted = pending.markSubmissionAttempted();
+      // Persist the at-most-one submission decision BEFORE the request. A
+      // timeout/restart is not authorization to replay a potentially committed
+      // purchase or initiate a second charge.
+      await _pendingStorage.write(key: key, value: attempted.encode());
+      if (!_sameCheckoutAccount(key)) return;
+      try {
+        await RestClient(RetroApi().dioData()).purchaseSubscriptionRequest({
+          'subscription_id': attempted.subscriptionId,
+          'duration': attempted.duration,
+          'payment_type': 'PAYSTACK',
+          'payment_status': 1,
+          'payment_token': attempted.reference,
+        });
+      } catch (_) {
+        // The transaction may have committed before the response was lost.
+      }
+      confirmed = await _readConfirmedPaystack(key, attempted);
+    }
+    if (!_sameCheckoutAccount(key)) return;
+    if (confirmed) {
+      await _pendingStorage.delete(key: key);
+      if (!_sameCheckoutAccount(key)) return;
+      setState(() => _pendingNeedsReview = false);
+      await _activateVerifiedSubscription();
+    } else {
+      setState(() => _pendingNeedsReview = true);
+      _showUnconfirmedPayment();
+    }
+  }
+
+  Future<void> payStackFunction() async {
+    if (_paystackSubmitting || _subscriptionSubmitting || !mounted) return;
+    setState(() => _paystackSubmitting = true);
+    try {
+      final key = _pendingCheckoutKey();
+      final raw = await _pendingStorage.read(key: key);
+      if (!_sameCheckoutAccount(key)) return;
+      if (raw != null) {
+        // A restarted screen must recheck the existing transaction, never
+        // launch a second payment to recover the previous one.
+        setState(() => _pendingNeedsReview = true);
+        await _settlePaystack(key, PendingPaystackSubscription.decode(raw));
+        return;
+      }
+      if (!_isPaystackReady) await _initializePaystack();
+      if (!_sameCheckoutAccount(key)) return;
+      if (!_isPaystackReady) {
+        _showUnconfirmedPayment();
+        return;
+      }
+      final parseData = json.decode(plan!);
+      final selectedId = id;
+      final selectedDuration = int.tryParse("${parseData[value]['month']}");
+      final amount = num.tryParse("${parseData[value]['price']}");
+      if (selectedId == null || selectedDuration == null ||
+          selectedDuration <= 0 || amount == null || !amount.isFinite || amount <= 0) {
+        _showUnconfirmedPayment();
+        return;
+      }
+      final session = await _createPaystackSession(amount);
+      if (!_sameCheckoutAccount(key)) return;
+      if (session == null) {
+        _showUnconfirmedPayment();
+        return;
+      }
+      final pending = PendingPaystackSubscription(
+        reference: session.reference,
+        subscriptionId: selectedId,
+        duration: selectedDuration,
+      );
+      // Make recovery durable and account-scoped before native checkout opens.
+      await _pendingStorage.write(key: key, value: pending.encode());
+      if (!_sameCheckoutAccount(key)) return;
+      setState(() => _pendingNeedsReview = true);
+      final response = await _paystack.launch(session.accessCode);
+      if (!_sameCheckoutAccount(key)) return;
+      if (isTerminalUnsuccessfulPaystackResult(response.status)) {
+        await _pendingStorage.delete(key: key);
+        if (_sameCheckoutAccount(key)) {
+          setState(() => _pendingNeedsReview = false);
+          Fluttertoast.showToast(
+            msg: getTranslated(context, AppString.payment_not_complete).toString(),
+            toastLength: Toast.LENGTH_SHORT,
+          );
+        }
+        return;
+      }
+      if (response.status == "success" && response.reference == pending.reference) {
+        await _settlePaystack(key, pending);
+      } else {
+        _showUnconfirmedPayment();
+      }
+    } catch (_) {
+      // An exception is not definitive evidence that payment failed.
+      if (mounted) {
+        setState(() => _pendingNeedsReview = true);
+        _showUnconfirmedPayment();
+      }
+    } finally {
+      if (mounted) setState(() => _paystackSubmitting = false);
+    }
   }
 
   Future<Care360PaystackSession?> _createPaystackSession(num amount) async {
