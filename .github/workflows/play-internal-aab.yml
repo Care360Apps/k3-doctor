@@ -101,6 +101,9 @@ jobs:
           test "${#tests[@]}" -gt 0
           flutter test --no-pub --concurrency=2 "${tests[@]}"
           flutter build appbundle --release --build-name="$VERSION_NAME" --build-number="$VERSION_CODE" --dart-define=K3_BUILD_ENV=production --dart-define-from-file=android/app/release-defines.json
+          # Confirm dependency conflict resolution did not reintroduce the known 16 KiB regression.
+          (cd android && ./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency androidx.datastore:datastore-core-android --console=plain) | tee "$RUNNER_TEMP/datastore-dependency.txt"
+          grep -Eq '^androidx\.datastore:datastore-core-android:1\.1\.7([[:space:]]|$)' "$RUNNER_TEMP/datastore-dependency.txt"
           git diff --exit-code -- pubspec.lock
           test -s build/app/outputs/bundle/release/app-release.aab
       - name: Install pinned Android artifact verification tools
