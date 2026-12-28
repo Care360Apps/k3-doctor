@@ -46,6 +46,8 @@ dependencies:
   country_picker: ^2.0.19
   flutter_secure_storage: ^9.2.4
   shared_preferences: ^2.0.15
+  # Pin Flutter's 16 KiB DataStore regression fix; do not use 2.4.20.
+  shared_preferences_android: 2.4.21
   fluttertoast: ^8.2.14
   pinput: ^6.0.2
   cached_network_image: ^3.4.1
